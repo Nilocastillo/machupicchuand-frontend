@@ -1,0 +1,266 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '@/layouts/Layout.astro';
+import RichText from '@/components/ui/RichText.astro';
+import HotelRates from '@/components/tour/HotelRates.astro';
+import Icon from '@/components/ui/Icon.astro';
+import TourItinerary from '@/components/tour/TourItinerary.astro';
+import TourItinerarySummary from '@/components/tour/TourItinerarySummary.astro';
+import TourAccommodations from '@/components/tour/TourAccommodations.astro';
+import TripPlanner from '@/components/tour/TripPlanner.astro';
+import QuoteCard from '@/components/tour/QuoteCard.astro';
+import { links } from '@/lib/site/site-config';
+import { getTourHotelDestinations } from '@/lib/hotels/hotels';
+import { blocksToText, hasBlockContent } from '@/lib/cms/blocks';
+import { formatTourDestinations, tourIncludesHotels, type Tour } from '@/lib/tours/tours';
+import { isNoHotel } from '@/lib/hotels/hotel-categories';
+import { mediaSrcset } from '@/lib/cms/media';
+import { metaDescription, withBrand } from '@/lib/site/seo';
+import { tourStructuredData } from '@/lib/tours/tour-structured-data';
+interface Props { tour: Tour; }
+const { tour } = Astro.props;
+const cover = tour.coverImage;
+const coverSrcset = cover ? mediaSrcset(cover) : undefined;
+const coverSizes = coverSrcset ? '(max-width: 639px) 800px, 100vw' : undefined;
+const coverClass = 'absolute inset-0 -z-2 size-full object-cover object-[center_45%]';
+const destinations = formatTourDestinations(tour.destinations);
+const includesHotels = tourIncludesHotels(tour);
+const accommodations = includesHotels ? await getTourHotelDestinations(tour.destinations) : [];
+const planningSteps = [
+  {
+    title: 'We tailor your trip',
+    description: 'We listen to what you want and shape the itinerary around your interests and pace.',
+  },
+  {
+    title: 'We handle the details',
+    description: 'From guides to transfers, our team coordinates the details of your trip.',
+  },
+  {
+    title: 'We fine-tune your plans',
+    description: 'We refine the itinerary with you and stay in touch while you travel.',
+  },
+];
+const description = metaDescription(tour.seo?.metaDescription) ?? metaDescription(blocksToText(tour.about));
+const title = withBrand(tour.seo?.metaTitle?.trim() || tour.title);
+const hasAbout = hasBlockContent(tour.about);
+const itinerarySummary = tour.itinerarySummary.filter(({ title, description }) => (
+  title?.trim() || hasBlockContent(description)
+));
+const hasOverview = hasAbout || itinerarySummary.length > 0;
+const itinerary = tour.itinerary.filter(({ title, description, stats }) => (
+  title?.trim() || hasBlockContent(description) || stats.some(({ value }) => value?.trim())
+));
+const hotelRates = includesHotels ? tour.booking.hotelRates.filter(({ category, hotels, singlePrice, doublePrice, triplePrice }) => (
+  category?.trim() && !isNoHotel(category)
+  && (hasBlockContent(hotels) || [singlePrice, doublePrice, triplePrice].some((price) => price !== null))
+)) : [];
+const tourCoverage = [
+  { heading: "What's Included?", blocks: tour.included, marker: "[&>ul>li]:list-['✓_']" },
+  { heading: "What's not Included?", blocks: tour.excluded, marker: "[&>ul>li]:list-['✖_']" },
+].filter(({ blocks }) => hasBlockContent(blocks));
+const travelDisclosures = [
+  { id: 'why-choose-this-package', heading: 'Why choose this package?', blocks: tour.whyChooseThisPackage },
+  { id: 'things-to-carry', heading: 'Things to carry', blocks: tour.thingsToCarry },
+].filter(({ blocks }) => hasBlockContent(blocks));
+const hasDetails = tourCoverage.length > 0 || travelDisclosures.length > 0;
+const faqs = tour.faqs.filter((faq) => faq.question.trim() && hasBlockContent(faq.answer));
+
+const socialImage = tour.seo?.metaImage ?? cover;
+const structuredData = tourStructuredData(tour, { site: Astro.site, description, faqs });
+const sections = [
+  ...(hasOverview ? [{ href: '#overview', label: 'Overview' }] : []),
+  ...(itinerary.length ? [{ href: '#itinerary', label: 'Itinerary' }] : []),
+  ...(hotelRates.length ? [{ href: '#hotels', label: 'Hotels & prices' }] : []),
+  ...(hasDetails ? [{ href: '#details', label: 'Travel details' }] : []),
+  ...(faqs.length ? [{ href: '#faqs', label: 'FAQs' }] : []),
+  ...(accommodations.length ? [{ href: '#accommodations', label: 'Accommodations' }] : []),
+];
+const sectionSpacing = 'pt-[45px] min-[601px]:pt-[65px]';
+const disclosure = 'group/detail border-b border-border text-body text-muted';
+const disclosureSummary = 'flex cursor-pointer list-none items-center justify-between gap-5 py-5.25 text-body font-medium text-ink min-[601px]:gap-6.25 max-[601px]:leading-[1.7] [&::-webkit-details-marker]:hidden';
+const disclosureIcon = 'shrink-0 text-primary transition-transform duration-200 motion-reduce:transition-none';
+const disclosureCopy = 'pe-6.25 pb-5.5';
+---
+<Layout title={title} description={description} image={socialImage?.url} imageAlt={socialImage?.alternativeText || tour.title}
+  imageWidth={socialImage?.width} imageHeight={socialImage?.height} {structuredData} canPlanTrip overlayHeader>
+  <main id="main" class="header-compact:pb-5">
+    <section class:list={[
+      'relative isolate grid min-h-[clamp(34rem,83svh,43rem)] grid-rows-[1fr_auto] bg-ink-deep pt-(--site-header-height) text-paper md:min-h-[clamp(34rem,92svh,52rem)]',
+      cover && 'tour-cover after:pointer-events-none after:absolute after:inset-0 after:-z-1',
+    ]} aria-labelledby="tour-title">
+      {cover && (cover.width && cover.height ? (
+        <Image class={coverClass} src={cover.url} width={cover.width} height={cover.height}
+          srcset={coverSrcset} sizes={coverSizes} alt={cover.alternativeText ?? ''} priority />
+      ) : (
+        <img class={coverClass} src={cover.url} width={cover.width} height={cover.height}
+          srcset={coverSrcset} sizes={coverSizes} alt={cover.alternativeText ?? ''} fetchpriority="high" />
+      ))}
+      <div class="page-width grid place-items-center py-[clamp(2rem,6svh,5rem)] text-center">
+        <div class="min-w-0">
+          <h1 id="tour-title" class="mx-auto max-w-4xl leading-[1.12] font-light text-balance">{tour.title}</h1>
+          {destinations && <p class="mx-auto mt-4 max-w-2xl text-control font-light text-pretty">{destinations}</p>}
+          <p class="mt-3 font-display text-h3 leading-snug font-light">{tour.duration}</p>
+        </div>
+      </div>
+      <ol class="page-width grid grid-cols-3 gap-[clamp(1.25rem,4vw,4rem)] pb-[clamp(2rem,6svh,4rem)] header-compact:hidden"
+        role="list" aria-label="How we plan your trip">
+        {planningSteps.map(({ title, description }, index) => (
+          <li class="flex items-center gap-4 lg:gap-5">
+            <span class="grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 bg-gold/8 font-display text-control font-light text-gold lg:size-16" aria-hidden="true">
+              {index + 1}
+            </span>
+            <div class="min-w-0">
+              <p class="font-display text-h3 leading-snug font-light tracking-[-.02em]">{title}</p>
+              <p class="mt-2 max-w-[38ch] text-small leading-normal font-light text-paper/90">{description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    {sections.length > 0 && (
+      <nav class="sticky top-(--site-header-height) z-20 bg-ink-deep text-paper header-compact:hidden" aria-label="Tour sections" data-tour-section-nav>
+        <div class="page-width flex overflow-x-auto [--focus-color:var(--color-paper)]">
+          {sections.map(({ href, label }, index) => (
+            <a class="flex min-h-(--tour-section-nav-height) min-w-max flex-1 items-center justify-center px-5 text-small whitespace-nowrap text-paper/85 transition-colors hover:bg-ink hover:text-paper focus-visible:-outline-offset-4 aria-[current=location]:bg-gold-dark aria-[current=location]:font-medium aria-[current=location]:text-ink-deep aria-[current=location]:[--focus-color:var(--color-ink-deep)] motion-reduce:transition-none"
+              href={href} aria-current={index === 0 ? 'location' : undefined}>{label}</a>
+          ))}
+        </div>
+      </nav>
+    )}
+
+    <div class="page-width grid grid-cols-1 items-start min-[901px]:grid-cols-[minmax(0,1fr)_320px] min-[901px]:gap-9.5 min-[1101px]:grid-cols-[minmax(0,1fr)_350px] min-[1101px]:gap-15">
+      <div class="min-w-0">
+        {hasOverview && <section id="overview" class={sectionSpacing} aria-labelledby="overview-title" tabindex="-1">
+          <h2 class="text-balance" id="overview-title">Overview</h2>
+          {hasAbout && <RichText blocks={tour.about} class="mt-6.25 text-muted [&_blockquote]:border-primary [&_blockquote]:bg-surface-muted [&_blockquote]:px-5.5 [&_blockquote]:py-4.75" />}
+          {itinerarySummary.length > 0 && <TourItinerarySummary days={itinerarySummary} />}
+        </section>}
+
+        {itinerary.length > 0 && <TourItinerary days={itinerary} class={sectionSpacing} />}
+
+        {hasBlockContent(tour.additionalInfo) && (
+          <section class={sectionSpacing} aria-labelledby="additional-info-title">
+            <h2 id="additional-info-title" class="text-balance">Additional information</h2>
+            <RichText blocks={tour.additionalInfo} class="mt-6.25 text-muted [&>:first-child]:mt-0" />
+          </section>
+        )}
+
+        {hotelRates.length > 0 && <div class={sectionSpacing}><HotelRates rates={hotelRates} currency={tour.currency} /></div>}
+
+        {hasDetails && <div id="details" class:list={[sectionSpacing, '@container focus-visible:outline-hidden']} tabindex="-1">
+          {tourCoverage.length > 0 && (
+            <div class:list={[
+              'grid items-start gap-x-[clamp(1.5rem,4cqi,4rem)] gap-y-8',
+              tourCoverage.length === 2 && '@min-[36rem]:grid-cols-2',
+            ]}>
+              {tourCoverage.map(({ heading, blocks, marker }) => (
+                <div class="min-w-0">
+                  <h2 class="mb-5 leading-tight font-light text-ink @min-[36rem]:mb-7">{heading}</h2>
+                  <RichText blocks={blocks} class={`text-ink [--rich-text-leading:1.65] [&>ul]:my-0 [&>ul]:ps-6 [&>ul>li]:ps-1 [&>ul>li]:marker:font-bold [&>ul>li]:marker:text-gold-dark ${marker}`} />
+                </div>
+              ))}
+            </div>
+          )}
+          {travelDisclosures.map(({ id, heading, blocks }) => (
+            <div class="mt-7.5 border-b border-border text-muted">
+              <h2 class="text-ink">
+                <button type="button" class="group/trigger flex w-full cursor-pointer items-center justify-between gap-5 py-5.25 text-start text-h2"
+                  data-travel-disclosure aria-expanded="false" aria-controls={id}>
+                  {heading}<Icon name="plus" size={17} class={`${disclosureIcon} group-aria-expanded/trigger:rotate-45`} />
+                </button>
+              </h2>
+              <div id={id} hidden="until-found">
+                <RichText blocks={blocks} class={disclosureCopy} />
+              </div>
+            </div>
+          ))}
+        </div>}
+
+        {faqs.length > 0 && <section class={sectionSpacing} id="faqs" aria-labelledby="faq-title" tabindex="-1">
+          <h2 id="faq-title" class="text-balance">FAQs</h2>
+          <div class="mt-5">{faqs.map((faq) => <details class={disclosure}>
+            <summary class={disclosureSummary}>{faq.question}<Icon name="plus" size={17} class={`${disclosureIcon} group-open/detail:rotate-45`} /></summary>
+            <RichText blocks={faq.answer} class={disclosureCopy} />
+          </details>)}</div>
+        </section>}
+      </div>
+
+      {/* The aside only summarises and links to the booking form at the end of the page (#enquiry). */}
+      <aside class="min-w-0 self-stretch pb-11.25 header-compact:hidden" aria-label="Tour price">
+        <div class="sticky top-[calc(var(--site-header-height)+var(--tour-section-nav-height,0px)+18px)] mt-5.5">
+          <QuoteCard {tour} hasHotelRates={hotelRates.length > 0} />
+        </div>
+      </aside>
+    </div>
+    {accommodations.length > 0 && <TourAccommodations destinations={accommodations} />}
+    <div class="page-width mt-[clamp(3rem,8vw,6rem)]">
+      <TripPlanner slug={tour.slug} server:defer>
+        <section slot="fallback" id="enquiry" class="grid min-h-140 place-content-center rounded-2xl border border-border bg-surface-muted px-5 py-10 text-center sm:px-8">
+          <h2 class="text-balance">Plan your trip</h2>
+          <p class="mt-3 text-body text-muted" role="status">Loading current prices…</p>
+          <a href={links.contact.href} class="mt-3 text-small font-medium text-primary-dark underline underline-offset-3">Contact us to book</a>
+        </section>
+      </TripPlanner>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-travel-disclosure]').forEach((button) => {
+    const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    if (!panel) return;
+
+    button.addEventListener('click', () => {
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      if (expanded) panel.setAttribute('hidden', 'until-found');
+      else panel.removeAttribute('hidden');
+      button.setAttribute('aria-expanded', String(!expanded));
+    });
+    panel.addEventListener('beforematch', () => button.setAttribute('aria-expanded', 'true'));
+  });
+
+  const sectionNav = document.querySelector<HTMLElement>('[data-tour-section-nav]');
+  const sectionLinks = [...(sectionNav?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
+  function setCurrentSection(hash: string) {
+    if (!sectionLinks.some((link) => link.hash === hash)) return;
+    sectionLinks.forEach((link) => {
+      if (link.hash === hash) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  let sectionObserver: IntersectionObserver | undefined;
+  function observeSections() {
+    sectionObserver?.disconnect();
+    if (!sectionNav?.offsetHeight) return;
+    const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const readingLine = Math.min(window.innerHeight - 1, Math.ceil(scrollPadding) + 1);
+    const bottomMargin = window.innerHeight - readingLine - 1;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.find((entry) => entry.isIntersecting);
+      if (visible) setCurrentSection(`#${visible.target.id}`);
+    }, { rootMargin: `-${readingLine}px 0px -${bottomMargin}px 0px` });
+    sectionObserver = observer;
+    sectionLinks.forEach((link) => {
+      const section = document.getElementById(link.hash.slice(1));
+      if (section) observer.observe(section);
+    });
+  }
+
+  if (sectionLinks.length) {
+    setCurrentSection(window.location.hash);
+    window.addEventListener('hashchange', () => setCurrentSection(window.location.hash));
+    observeSections();
+    window.addEventListener('resize', observeSections);
+  }
+</script>
+
+<style>
+  @media (width > 900px) {
+    :global(html:has([data-tour-section-nav])) { --tour-section-nav-height: 3.5rem; }
+  }
+  .tour-cover::after {
+    background: var(--cinematic-shade);
+  }
+</style>

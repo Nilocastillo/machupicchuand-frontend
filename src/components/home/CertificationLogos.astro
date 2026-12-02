@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import asotur from '@/assets/certificaciones/asotur.svg';
+import dircetur from '@/assets/certificaciones/dircetur.webp';
+import gercetur from '@/assets/certificaciones/gercetur.webp';
+import getyourguide from '@/assets/certificaciones/getyourguide.webp';
+import operador from '@/assets/certificaciones/operadorautorizado.webp';
+import tripadvisor from '@/assets/certificaciones/tripadvisor.webp';
+import viator from '@/assets/certificaciones/viator.webp';
+import wetravel from '@/assets/certificaciones/wetravel.webp';
+
+const logos = [
+  { image: operador, name: 'Operador turístico autorizado' },
+  { image: dircetur, name: 'DIRCETUR' },
+  { image: gercetur, name: 'GERCETUR' },
+  { image: asotur, name: 'ASOTUR' },
+  { image: tripadvisor, name: 'Tripadvisor' },
+  { image: viator, name: 'Viator' },
+  { image: getyourguide, name: 'GetYourGuide' },
+  { image: wetravel, name: 'WeTravel' },
+];
+---
+
+<ul class="mx-auto mt-[clamp(32px,5vw,60px)] grid grid-cols-2 gap-[clamp(14px,2.2vw,28px)] [@media(width>480px)]:grid-cols-4 [@media(width>900px)]:grid-cols-8" role="list" aria-label="Certifications and travel partners">
+  {logos.map(({ image, name }) => (
+    <li class="grid place-items-center">
+      <Image class="h-[clamp(42px,5vw,64px)] w-full max-w-32 object-contain" src={image} alt={name} width={Math.min(image.width, 256)} loading="lazy" />
+    </li>
+  ))}
+</ul>

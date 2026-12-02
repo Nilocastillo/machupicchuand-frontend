@@ -1,0 +1,134 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { countries } from '@/lib/forms/countries';
+import { hotelQualities } from '@/lib/forms/contact';
+import { links } from '@/lib/site/site-config';
+import FormSteps from '@/components/forms/FormSteps.astro';
+import {
+  capsLabel as label, choiceTile, control, ctaArrow, fieldError, fieldHint, formError, optionalTag as optional, primaryButton,
+  secondaryButton, stepIntro, stepTitle,
+} from '@/lib/site/form-styles';
+
+/**
+ * Three-step contact form (about you → your trip → details), sent through /api/contact and Resend.
+ * Behaviour lives in scripts/site-form.ts.
+ */
+const steps = ['About you', 'Your trip', 'Details'];
+const required = 'text-danger-dark';
+---
+
+<site-form class="mx-auto block max-w-3xl">
+  <FormSteps {steps} />
+
+  <form class="mt-10" id="contact-form" data-endpoint="/api/contact" data-next-label="Next" novalidate aria-label="Trip enquiry form">
+    <fieldset class="min-w-0" data-step-panel="about">
+      <legend class="contents"><h2 class={stepTitle} tabindex="-1" data-step-title>About you</h2></legend>
+      <p class={stepIntro}>Please share your full name and contact details.</p>
+      <div class="grid gap-6">
+        <div>
+          <label class={label} for="contact-full-name">Your full name <span class={required} aria-hidden="true">*</span></label>
+          <input class={control} id="contact-full-name" name="fullName" type="text" autocomplete="name" maxlength="120" required
+            data-msg-required="Enter your full name." data-error="contact-full-name-error" />
+          <p id="contact-full-name-error" class={fieldError} data-field-error="fullName" hidden></p>
+        </div>
+        <div>
+          <label class={label} for="contact-email">Your email <span class={required} aria-hidden="true">*</span></label>
+          <input class={control} id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" autocorrect="off" autocapitalize="none" spellcheck="false" required
+            data-msg-required="Enter your email so we can reply." data-msg-invalid="Enter a valid email, like name@example.com." data-error="contact-email-error" />
+          <p id="contact-email-error" class={fieldError} data-field-error="email" hidden></p>
+        </div>
+        <div>
+          <label class={label} for="contact-phone">Your phone number <span class={required} aria-hidden="true">*</span></label>
+          <input class={control} id="contact-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" pattern="\+?[0-9 \(\)\.\/\-]{6,40}" placeholder="+1 555 123 4567" required
+            aria-describedby="contact-phone-hint" data-msg-required="Enter your phone number." data-msg-invalid="Enter a valid phone number, with your country code." data-error="contact-phone-error" />
+          <p id="contact-phone-hint" class={fieldHint}>Include your country code. We often reply faster on WhatsApp.</p>
+          <p id="contact-phone-error" class={fieldError} data-field-error="phone" hidden></p>
+        </div>
+        <div>
+          <label class={label} for="contact-country">Country <span class={required} aria-hidden="true">*</span></label>
+          <select class:list={[control, 'cursor-pointer']} id="contact-country" name="country" autocomplete="country-name" required
+            data-msg-required="Choose your country." data-error="contact-country-error">
+            <option value="" selected disabled>Choose your country</option>
+            {countries.map((country) => <option value={country}>{country}</option>)}
+          </select>
+          <p id="contact-country-error" class={fieldError} data-field-error="country" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="min-w-0" data-step-panel="trip" hidden>
+      <legend class="contents"><h2 class={stepTitle} tabindex="-1" data-step-title>About your trip</h2></legend>
+      <p class={stepIntro}>Share your preferred hotel category and estimated travel dates, so we can tailor your trip.</p>
+      <div class="grid gap-6">
+        <div>
+          <label class={label} for="contact-travelers">Number of travelers <span class={required} aria-hidden="true">*</span></label>
+          <input class={control} id="contact-travelers" name="travelers" type="number" inputmode="numeric" min="1" max="100" step="1" required
+            data-msg-required="Enter how many people are traveling." data-msg-invalid="Enter between 1 and 100 travelers." data-error="contact-travelers-error" />
+          <p id="contact-travelers-error" class={fieldError} data-field-error="travelers" hidden></p>
+        </div>
+        <fieldset class="min-w-0">
+          <legend class={label}>Hotel quality <span class={optional}>(optional)</span></legend>
+          <div class="grid gap-3 sm:grid-cols-3">
+            {Object.entries(hotelQualities).map(([value, { label: name, stars }]) => (
+              <label class={choiceTile}>
+                <input class="size-5 accent-(--color-ink)" type="radio" name="hotel" value={value} />
+                <span class="text-body text-ink">{name} ({stars}-star)</span>
+                <span class="flex gap-0.5 text-gold-dark" aria-hidden="true">{Array.from({ length: stars }, () => <Icon name="star" size={18} />)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div>
+          <label class={label} for="contact-departure">Estimated departure date <span class={required} aria-hidden="true">*</span></label>
+          <input class:list={[control, 'cursor-pointer']} id="contact-departure" name="departure" type="date" required data-min-today
+            data-msg-required="Choose your estimated departure date." data-msg-invalid="Choose a date from today onwards." data-error="contact-departure-error" />
+          <p id="contact-departure-error" class={fieldError} data-field-error="departure" hidden></p>
+        </div>
+        <div>
+          <label class={label} for="contact-budget">Budget per person <span class={optional}>(optional)</span></label>
+          <input class={control} id="contact-budget" name="budget" type="text" maxlength="60" placeholder="e.g. US$ 2,500" />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="min-w-0" data-step-panel="details" hidden>
+      <legend class="contents"><h2 class={stepTitle} tabindex="-1" data-step-title>Tell us more</h2></legend>
+      <p class={stepIntro}>The more you tell us, the better we can tailor your trip.</p>
+      <div>
+        <label class={label} for="contact-message">Your travel plans and any special requirements <span class={required} aria-hidden="true">*</span></label>
+        <textarea class:list={[control, 'block resize-y']} id="contact-message" name="message" rows="7" maxlength="3000" required
+          placeholder="Places you'd like to see, interests, celebrations, dietary needs…"
+          data-msg-required="Tell us a little about your trip." data-error="contact-message-error"></textarea>
+        <p id="contact-message-error" class={fieldError} data-field-error="message" hidden></p>
+      </div>
+      <p class="mt-6 text-body text-muted">
+        By sending this form, you authorize our team to contact you about your trip. We only use your details to reply. See our
+        <a class="text-primary-dark underline underline-offset-3" href={links.privacy.href}>privacy policy</a>.
+      </p>
+    </fieldset>
+
+    <div class="sr-only" aria-hidden="true">
+      <label for="contact-website">Website</label>
+      <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="mt-10 flex items-center gap-3">
+      <button class={secondaryButton} type="button" data-step-prev hidden>
+        <Icon name="arrow" size={16} class="shrink-0 rotate-180" />Previous
+      </button>
+      <button class:list={[primaryButton, 'ms-auto min-w-40']} type="submit"><span data-submit-label>Send my enquiry</span><Icon name="arrow" size={18} class={ctaArrow} /></button>
+    </div>
+    <p class={formError} data-form-error role="alert" tabindex="-1" hidden></p>
+    <p class="mt-2 text-caption text-primary-dark empty:hidden" data-form-status role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="mt-10 text-center" data-form-success hidden>
+    <span class="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-gold text-ink-deep"><Icon name="check" size={24} /></span>
+    <h2 class="font-display text-h3 font-medium outline-none" tabindex="-1">Thank you, your enquiry was sent</h2>
+    <p class="mx-auto mt-3 max-w-lg text-body text-muted">A travel advisor in Cusco will reply by email within 24 hours with ideas for your trip.</p>
+  </div>
+</site-form>
+
+<script>
+  import '@/scripts/site-form';
+</script>

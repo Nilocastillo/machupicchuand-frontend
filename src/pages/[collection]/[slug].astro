@@ -1,0 +1,49 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ContentFrame from '@/components/layout/ContentFrame.astro';
+import RichText from '@/components/ui/RichText.astro';
+import TourCatalog from '@/components/tour/TourCatalog.astro';
+import { entryHeading, getEditorialEntries, type Collection, type EditorialEntry } from '@/lib/site/site-content';
+import { links } from '@/lib/site/site-config';
+import { blocksToText, hasBlockContent } from '@/lib/cms/blocks';
+import { getTourCards } from '@/lib/tours/tours';
+import { metaDescription, withBrand } from '@/lib/site/seo';
+
+interface Props { collection: Collection; entry: EditorialEntry; }
+export async function getStaticPaths() {
+  const collections = ['categories', 'destinations', 'blog'] as const;
+  const paths = await Promise.all(collections.map(async (collection) => (
+    (await getEditorialEntries(collection)).map((entry) => ({
+      params: { collection, slug: entry.slug },
+      props: { collection, entry },
+    }))
+  )));
+  return paths.flat();
+}
+
+const { collection, entry } = Astro.props;
+const lead = collection !== 'blog' && entry.content[0]?.type === 'heading' && entry.content[0]?.level === 1
+  ? entry.content[0]
+  : null;
+const title = (lead && blocksToText([lead]).trim()) || entryHeading(entry);
+const content = (lead ? entry.content.slice(1) : entry.content).map((block) => (
+  block.type === 'heading' && block.level === 1 ? { ...block, level: 2 } : block
+));
+const parents = { categories: links.tours, destinations: links.destinations, blog: links.blog } satisfies Record<Collection, unknown>;
+const parent = parents[collection];
+const tours = collection === 'blog' ? null : await getTourCards({ field: collection, slug: entry.slug });
+const socialImage = entry.seo?.metaImage ?? entry.coverImage;
+const description = metaDescription(entry.seo?.metaDescription) ?? metaDescription(entry.description) ?? metaDescription(blocksToText(content));
+---
+
+<Layout title={withBrand(entry.seo?.metaTitle?.trim() || title)} {description}
+  image={socialImage?.url} imageAlt={socialImage?.alternativeText || title} imageWidth={socialImage?.width} imageHeight={socialImage?.height}
+  ogType={collection === 'blog' ? 'article' : 'website'}>
+  <ContentFrame {title} {parent} cover={entry.coverImage}>
+    {hasBlockContent(content) && <RichText blocks={content} />}
+    {tours && <section class="mt-11.5" aria-labelledby="associated-title">
+      <h2 id="associated-title" class="mb-5">Tours</h2>
+      {tours.length > 0 ? <TourCatalog {tours} columns={collection === 'destinations' ? 3 : 2} /> : <p>No tours are available in this section yet.</p>}
+    </section>}
+  </ContentFrame>
+</Layout>

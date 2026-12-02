@@ -1,0 +1,171 @@
+---
+import '@/styles/global.css';
+import SiteHeader from '@/components/layout/SiteHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+import {
+  advisorHours, company, companyLinks, emailHref, emergencyHref, exploreLinks, legalLinks, links, siteEmail, siteName, whatsappHref,
+  whatsappNumber,
+} from '@/lib/site/site-config';
+import { jsonLd, organizationId } from '@/lib/site/seo';
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  ogType?: 'website' | 'article';
+  /** Keeps thin or utility pages (404, empty listings) out of the index. */
+  noindex?: boolean;
+  /** Page-level JSON-LD objects, rendered next to the site-wide organisation. */
+  structuredData?: unknown[];
+  overlayHeader?: boolean;
+  canPlanTrip?: boolean;
+  /** Fade the header in once the home hero photo has decoded. */
+  heroEntrance?: boolean;
+}
+const {
+  title, description, image, imageAlt, imageWidth, imageHeight, ogType = 'website', noindex = false,
+  structuredData = [], overlayHeader, canPlanTrip, heroEntrance,
+} = Astro.props;
+const { pathname } = Astro.url;
+const canonical = Astro.site && new URL(pathname.endsWith('/') ? pathname : `${pathname}/`, Astro.site);
+const socialImage = image && Astro.site ? new URL(image, Astro.site).href : image;
+
+const organization = Astro.site && {
+  '@context': 'https://schema.org',
+  '@type': 'TravelAgency',
+  '@id': new URL(organizationId, Astro.site).href,
+  name: siteName,
+  url: Astro.site.href,
+  logo: new URL('/favicon.svg', Astro.site).href,
+  telephone: whatsappNumber,
+  email: siteEmail,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: company.offices[0].street,
+    addressLocality: company.offices[0].city,
+    addressRegion: company.offices[0].region,
+    addressCountry: 'PE',
+  },
+  parentOrganization: { '@type': 'TravelAgency', name: company.brand, legalName: company.legalName, url: company.website },
+  areaServed: { '@type': 'Country', name: 'Peru' },
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    telephone: whatsappNumber,
+    url: whatsappHref,
+    availableLanguage: ['English', 'Spanish'],
+  },
+};
+const schemas = [organization, ...structuredData].filter(Boolean);
+const footerTitle = 'text-caption font-semibold tracking-[.15em] text-paper/60 uppercase';
+const footerLink = 'inline-flex min-h-6 items-center gap-2 text-paper/85 underline-offset-3 transition-colors hover:text-gold hover:underline motion-reduce:transition-none';
+const footerColumns = [
+  { title: 'Explore', links: exploreLinks },
+  { title: 'Company', links: companyLinks },
+  { title: 'Legal', links: legalLinks },
+];
+
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {noindex ? <meta name="robots" content="noindex, follow" /> : canonical && <link rel="canonical" href={canonical.href} />}
+    <meta name="generator" content={Astro.generator} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content={ogType} />
+    {canonical && <meta property="og:url" content={canonical.href} />}
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    {socialImage && imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
+    {socialImage && imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
+    {socialImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    {description && <meta name="twitter:description" content={description} />}
+    {socialImage && <meta name="twitter:image" content={socialImage} />}
+    {socialImage && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
+    {schemas.map((schema) => <script type="application/ld+json" set:html={jsonLd(schema)} />)}
+  </head>
+  <body class="min-w-[320px] bg-paper text-body leading-[1.65]">
+    <a href="#main" class="fixed top-2.5 left-2.5 z-100 -translate-y-[150%] bg-paper px-5 py-3 text-ink focus:translate-y-0">Skip to content</a>
+    <SiteHeader overlay={overlayHeader} entrance={heroEntrance} />
+    <slot />
+    <footer class:list={['mt-25 bg-ink pt-[clamp(3rem,6vw,4.5rem)] pb-8 text-small leading-[1.65] text-paper [--focus-color:var(--color-gold)]', canPlanTrip && 'header-compact:pb-27.5']}>
+      <div class="page-width flex flex-wrap items-end justify-between gap-x-10 gap-y-6 border-b border-border-on-dark pb-[clamp(2rem,4vw,3rem)]">
+        <div class="max-w-md">
+          <a class="footer-brand flex items-center gap-3 before:block before:size-12 before:shrink-0" href="/" aria-label={`${siteName}, home`}>
+            <span class="grid justify-items-center font-display font-semibold uppercase">
+              <span class="text-h5 leading-[1.1] tracking-[.06em]">Machu Picchu</span>
+              <span class="text-caption leading-none tracking-[.18em]">Peru Tours</span>
+            </span>
+          </a>
+          <p class="mt-4 text-paper/75">Tailor-made trips across Peru, planned by our local team in Cusco for more than 10 years.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a class="flex min-h-12 items-center gap-2 rounded-lg bg-gold px-5 font-semibold text-ink-deep transition-colors hover:bg-gold-dark motion-reduce:transition-none" href={links.contact.href}>
+            Plan your trip <Icon name="arrow" size={16} />
+          </a>
+          <a class="flex min-h-12 items-center gap-2 rounded-lg border border-paper/40 px-5 font-medium text-paper transition-colors hover:border-paper hover:bg-paper/10 motion-reduce:transition-none" href={whatsappHref} target="_blank" rel="noopener">
+            <Icon name="phone" size={16} class="text-gold" />WhatsApp<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="page-width grid grid-cols-2 gap-x-8 gap-y-10 pt-[clamp(2rem,4vw,3rem)] md:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)]">
+        {footerColumns.map(({ title, links: columnLinks }) => (
+          <nav aria-label={title}>
+            <h2 class={footerTitle}>{title}</h2>
+            <ul class="mt-4 grid gap-2" role="list">
+              {columnLinks.map(({ label, href }) => <li><a class={footerLink} href={href}>{label}</a></li>)}
+              {title === 'Legal' && (
+                <li><a class={footerLink} href={links.complaints.href}><Icon name="book" size={18} class="shrink-0 text-gold" />{links.complaints.label}</a></li>
+              )}
+            </ul>
+          </nav>
+        ))}
+        <section class="col-span-2 md:col-span-1" aria-labelledby="footer-contact-title">
+          <h2 id="footer-contact-title" class={footerTitle}>Get in touch</h2>
+          <dl class="mt-4 grid gap-3">
+            <div>
+              <dt class="text-paper/60">WhatsApp · {advisorHours}</dt>
+              <dd><a class={footerLink} href={whatsappHref} target="_blank" rel="noopener">{whatsappNumber}<span class="sr-only"> (opens in a new tab)</span></a></dd>
+            </div>
+            <div>
+              <dt class="text-paper/60">Emergencies during your trip, 24/7</dt>
+              <dd><a class={footerLink} href={emergencyHref}>{company.emergencyPhone}</a></dd>
+            </div>
+            <div>
+              <dt class="text-paper/60">Email</dt>
+              <dd><a class:list={[footerLink, 'wrap-anywhere']} href={emailHref}>{siteEmail}</a></dd>
+            </div>
+            <div>
+              <dt class="text-paper/60">Office</dt>
+              <dd class="text-paper/85">{company.offices[0].street}, {company.offices[0].city}, Peru</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <div class="page-width mt-[clamp(2.5rem,5vw,4rem)] flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-border-on-dark pt-6 text-caption text-paper/60">
+        <p>© {new Date().getFullYear()} {company.legalName} · RUC {company.ruc}</p>
+        <a href="#main" class="flex min-h-6 items-center gap-2 transition-colors hover:text-gold motion-reduce:transition-none">Back to the top <span class="text-gold" aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
+    <style>
+      .footer-brand::before {
+        background: var(--color-paper);
+        mask: url('/logo.svg') center / contain no-repeat;
+      }
+    </style>
+  </body>
+</html>

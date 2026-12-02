@@ -1,0 +1,177 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { claimCurrencies, complaintCountries, responseDays } from '@/lib/forms/complaints';
+import { links } from '@/lib/site/site-config';
+import {
+  capsLabel as label, choiceTile, control, ctaArrow, fieldError, fieldHint, formError, optionalTag as optional, primaryButton,
+  stepIntro, stepTitle,
+} from '@/lib/site/form-styles';
+
+/**
+ * Virtual complaints book on one page, in three sections (your details, service or product, your claim),
+ * sent through /api/complaints and Resend. Behaviour lives in scripts/site-form.ts.
+ */
+const section = 'min-w-0 [&+&]:mt-[clamp(3rem,6vw,4.5rem)]';
+const required = 'text-danger-dark';
+const itemOptions = [
+  { value: 'service', title: 'Service', text: 'A service you hired, such as a tour.' },
+  { value: 'product', title: 'Product', text: 'A product you bought.' },
+];
+const claimOptions = [
+  { value: 'claim', title: 'Claim (reclamo)', text: 'You disagree with the service or product you received.' },
+  { value: 'complaint', title: 'Complaint (queja)', text: 'You are unhappy with how we treated you.' },
+];
+---
+
+<site-form class="mx-auto block max-w-3xl">
+  <form id="complaints-form" data-endpoint="/api/complaints" novalidate aria-label="Complaints book form">
+    <fieldset class={section}>
+      <legend class="contents"><h2 class={stepTitle}>Your details</h2></legend>
+      <p class={stepIntro}>We need them to register your claim and send you a copy.</p>
+      <div class="grid gap-6">
+        <div>
+          <label class={label} for="complaint-full-name">Full name <span class={required} aria-hidden="true">*</span></label>
+          <input class={control} id="complaint-full-name" name="fullName" type="text" autocomplete="name" maxlength="120" required
+            data-msg-required="Enter your full name." data-error="complaint-full-name-error" />
+          <p id="complaint-full-name-error" class={fieldError} data-field-error="fullName" hidden></p>
+        </div>
+        <div>
+          <label class={label} for="complaint-id">ID or passport number <span class={required} aria-hidden="true">*</span></label>
+          <input class={control} id="complaint-id" name="idDocument" type="text" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9 \-]*" autocapitalize="characters" spellcheck="false" required
+            aria-describedby="complaint-id-hint" data-msg-required="Enter your ID or passport number." data-msg-invalid="Use only letters, numbers, spaces and hyphens." data-error="complaint-id-error" />
+          <p id="complaint-id-hint" class={fieldHint}>DNI, foreign resident card or passport.</p>
+          <p id="complaint-id-error" class={fieldError} data-field-error="idDocument" hidden></p>
+        </div>
+        <div>
+          <label class={label} for="complaint-phone">Phone number <span class={required} aria-hidden="true">*</span></label>
+          <input class={control} id="complaint-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" pattern="\+?[0-9 \(\)\.\/\-]{6,40}" placeholder="+1 555 123 4567" required
+            data-msg-required="Enter your phone number." data-msg-invalid="Enter a valid phone number, with your country code." data-error="complaint-phone-error" />
+          <p id="complaint-phone-error" class={fieldError} data-field-error="phone" hidden></p>
+        </div>
+        <div>
+          <label class={label} for="complaint-email">Email <span class={required} aria-hidden="true">*</span></label>
+          <input class={control} id="complaint-email" name="email" type="email" autocomplete="email" maxlength="254" autocorrect="off" autocapitalize="none" spellcheck="false" required
+            aria-describedby="complaint-email-hint" data-msg-required="Enter your email to receive your copy." data-msg-invalid="Enter a valid email, like name@example.com." data-error="complaint-email-error" />
+          <p id="complaint-email-hint" class={fieldHint}>We will send a copy of your claim and its code to this address.</p>
+          <p id="complaint-email-error" class={fieldError} data-field-error="email" hidden></p>
+        </div>
+        <div>
+          <label class={label} for="complaint-address">Address <span class={optional}>(optional)</span></label>
+          <input class={control} id="complaint-address" name="address" type="text" autocomplete="street-address" maxlength="200" />
+        </div>
+        <div>
+          <label class={label} for="complaint-country">Country <span class={optional}>(optional)</span></label>
+          <select class:list={[control, 'cursor-pointer']} id="complaint-country" name="country" autocomplete="country-name">
+            <option value="">Choose your country</option>
+            {complaintCountries.map((country) => <option value={country}>{country}</option>)}
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class={section}>
+      <legend class="contents"><h2 class={stepTitle}>Service or product</h2></legend>
+      <p class={stepIntro}>Tell us what your claim is about.</p>
+      <div class="grid gap-6">
+        <fieldset class="min-w-0" data-error="complaint-item-error">
+          <legend class={label}>What did you hire or buy? <span class={required} aria-hidden="true">*</span></legend>
+          <div class="grid gap-3 sm:grid-cols-2">
+            {itemOptions.map(({ value, title, text }) => (
+              <label class={choiceTile}>
+                <input class="size-5 accent-(--color-ink)" type="radio" name="itemType" value={value} checked={value === 'service'} required data-msg-required="Choose a service or a product." />
+                <span class="text-body font-medium text-ink">{title}</span>
+                <span class="text-small text-muted">{text}</span>
+              </label>
+            ))}
+          </div>
+          <p id="complaint-item-error" class={fieldError} data-field-error="itemType" hidden></p>
+        </fieldset>
+        <div class="grid gap-6 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
+          <div>
+            <label class={label} for="complaint-currency">Currency <span class={optional}>(optional)</span></label>
+            <select class:list={[control, 'cursor-pointer']} id="complaint-currency" name="currency">
+              <option value="">—</option>
+              {Object.entries(claimCurrencies).map(([code, symbol]) => <option value={code}>{code} ({symbol})</option>)}
+            </select>
+          </div>
+          <div>
+            <label class={label} for="complaint-amount">Amount claimed <span class={optional}>(optional)</span></label>
+            <input class={control} id="complaint-amount" name="amount" type="text" inputmode="decimal" maxlength="12" pattern="\d{1,9}(\.\d{1,2})?" placeholder="150.00"
+              data-msg-invalid="Enter an amount like 150 or 150.50." data-error="complaint-amount-error" />
+            <p id="complaint-amount-error" class={fieldError} data-field-error="amount" hidden></p>
+          </div>
+        </div>
+        <div>
+          <label class={label} for="complaint-description">Description <span class={optional}>(optional)</span></label>
+          <textarea class:list={[control, 'block resize-y']} id="complaint-description" name="description" rows="3" maxlength="1000"
+            placeholder="Tour name, travel dates, booking reference…"></textarea>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class={section}>
+      <legend class="contents"><h2 class={stepTitle}>Your claim</h2></legend>
+      <p class={stepIntro}>Tell us what happened and what you ask us to do. We answer within {responseDays} calendar days.</p>
+      <div class="grid gap-6">
+        <fieldset class="min-w-0" data-error="complaint-type-error">
+          <legend class={label}>Type <span class={required} aria-hidden="true">*</span></legend>
+          <div class="grid gap-3 sm:grid-cols-2">
+            {claimOptions.map(({ value, title, text }) => (
+              <label class={choiceTile}>
+                <input class="size-5 accent-(--color-ink)" type="radio" name="claimType" value={value} checked={value === 'claim'} required data-msg-required="Choose a claim or a complaint." />
+                <span class="text-body font-medium text-ink">{title}</span>
+                <span class="text-small text-muted">{text}</span>
+              </label>
+            ))}
+          </div>
+          <p id="complaint-type-error" class={fieldError} data-field-error="claimType" hidden></p>
+        </fieldset>
+        <div>
+          <label class={label} for="complaint-detail">What happened? <span class={required} aria-hidden="true">*</span></label>
+          <textarea class:list={[control, 'block resize-y']} id="complaint-detail" name="detail" rows="6" maxlength="2000" required data-min-length="20" data-counter="complaint-detail-count"
+            aria-describedby="complaint-detail-count" data-msg-required="Describe what happened." data-msg-invalid="Please describe what happened in at least 20 characters." data-error="complaint-detail-error"></textarea>
+          <p id="complaint-detail-count" class={fieldHint}>0 / 2000</p>
+          <p id="complaint-detail-error" class={fieldError} data-field-error="detail" hidden></p>
+        </div>
+        <div>
+          <label class={label} for="complaint-request">What do you ask us to do? <span class={required} aria-hidden="true">*</span></label>
+          <textarea class:list={[control, 'block resize-y']} id="complaint-request" name="request" rows="4" maxlength="1000" required data-counter="complaint-request-count"
+            aria-describedby="complaint-request-count" data-msg-required="Tell us what you ask us to do." data-error="complaint-request-error"></textarea>
+          <p id="complaint-request-count" class={fieldHint}>0 / 1000</p>
+          <p id="complaint-request-error" class={fieldError} data-field-error="request" hidden></p>
+        </div>
+      </div>
+      <p class="mt-6 text-body text-muted">
+        By sending this form, you confirm that the information is true and agree that we use your data only to handle your claim or
+        complaint, under Law No. 29571 (Consumer Protection and Defense Code) and its regulation, Supreme Decree No. 011-2011-PCM.
+        See our <a class="text-primary-dark underline underline-offset-3" href={links.privacy.href}>privacy policy</a>.
+      </p>
+    </fieldset>
+
+    <div class="sr-only" aria-hidden="true">
+      <label for="complaint-website">Website</label>
+      <input id="complaint-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="mt-10 flex">
+      <button class:list={[primaryButton, 'mx-auto min-w-52']} type="submit"><span data-submit-label>Submit claim</span><Icon name="arrow" size={18} class={ctaArrow} /></button>
+    </div>
+    <p class={formError} data-form-error role="alert" tabindex="-1" hidden></p>
+    <p class="mt-2 text-caption text-primary-dark empty:hidden" data-form-status role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="mt-10 text-center" data-form-success hidden>
+    <span class="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-gold text-ink-deep"><Icon name="check" size={24} /></span>
+    <h2 class="font-display text-h3 font-medium outline-none" tabindex="-1">Your claim was filed</h2>
+    <p class="mt-4 text-small font-semibold tracking-[.06em] text-ink uppercase">Your tracking code</p>
+    <p class="mt-1 font-display text-h3 tracking-wide text-ink tabular-nums" data-success-code></p>
+    <p class="mx-auto mt-4 max-w-lg text-body text-muted">We have sent a copy to your email. We will answer within {responseDays} calendar days.</p>
+    <p class:list={[formError, 'mx-auto max-w-lg']} data-copy-warning hidden>
+      We received your claim, but we could not email your copy. Please save or screenshot the code above.
+    </p>
+  </div>
+</site-form>
+
+<script>
+  import '@/scripts/site-form';
+</script>

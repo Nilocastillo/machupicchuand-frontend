@@ -1,0 +1,21 @@
+---
+import CertificationLogos from '@/components/home/CertificationLogos.astro';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<section class="page-width pt-[clamp(48px,6vw,88px)] text-center" aria-labelledby="home-intro-title">
+  <p class="text-caption font-semibold tracking-[.15em] uppercase">Premium travel experiences</p>
+  <h1 id="home-intro-title" class="mx-auto mt-[clamp(18px,2.5vw,28px)] max-w-2xl leading-[1.12]">{title}</h1>
+  <p class="mx-auto mt-[clamp(22px,3vw,30px)] max-w-[44rem] text-h4 font-[number:var(--description-weight,400)] leading-normal text-pretty">Discover Peru on a luxury journey tailored to your interests and pace.</p>
+  <div class="mx-auto mt-[clamp(18px,2.5vw,28px)] max-w-[51rem] text-body font-[number:var(--description-weight,400)] leading-[1.65] text-muted">
+    <p class="mb-[.75em]"><strong>Machu Picchu Peru Tours</strong> is a local travel agency and tour operator based in Cusco. With more than 10 years of experience planning trips across Peru, our team takes care of the details, from choosing the right hotels to making time for the places you most want to see.</p>
+    <p>Explore Machu Picchu and the Sacred Valley, visit communities on Lake Titicaca, or spend a few days in the Peruvian Amazon. We invite you to discover Peru with our team in Cusco.</p>
+  </div>
+  <CertificationLogos />
+  <p class="mx-auto mt-[clamp(18px,2.5vw,28px)] max-w-[61rem] text-body font-[number:var(--description-weight,400)] leading-[1.65] text-muted">As an authorized tour operator in Peru, we work with regional tourism organizations and travel platforms such as Tripadvisor, Viator, and GetYourGuide. You can discover our tours through these platforms or plan an itinerary directly with our team in Cusco.</p>
+</section>

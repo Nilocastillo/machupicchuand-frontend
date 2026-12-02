@@ -1,0 +1,43 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import LandscapeHero from '@/components/layout/LandscapeHero.astro';
+import HomeHotels from '@/components/home/HomeHotels.astro';
+import HomeIntroduction from '@/components/home/HomeIntroduction.astro';
+import HomeTravelBenefits from '@/components/home/HomeTravelBenefits.astro';
+import TourCatalog from '@/components/tour/TourCatalog.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+import { getTourCards } from '@/lib/tours/tours';
+
+const [{ heading, ...seo }, tours] = await Promise.all([getStaticPageSeo('home'), getTourCards()]);
+const featuredTours = tours
+  .sort((first, second) => Number(Boolean(second.coverImage)) - Number(Boolean(first.coverImage)))
+  .slice(0, 7);
+---
+
+<Layout {...seo} overlayHeader heroEntrance>
+  <main id="main" class="[--description-weight:300] [--heading-weight:300]">
+    <LandscapeHero title="Peru, tailor-made around you"
+      description="Private journeys to Machu Picchu and beyond, planned by local travel advisors around your dates, pace and style."
+      showTripadvisor cinematic>
+      <Fragment slot="actions">
+        <a class="flex min-h-12 items-center gap-2 rounded-full bg-gold px-7 text-body font-medium text-ink-deep shadow-[0_10px_30px_color-mix(in_oklch,var(--color-ink-deep)_35%,transparent)] transition-colors hover:bg-gold-dark motion-reduce:transition-none"
+          href="/contact/">Plan my trip <Icon name="arrow" size={16} /></a>
+        <a class="group/explore flex min-h-11 items-center gap-2 text-body underline decoration-paper/45 underline-offset-6 transition-colors hover:decoration-paper motion-reduce:transition-none"
+          href="#explore-tours">Explore tours <Icon name="down" size={15} class="transition-transform group-hover/explore:translate-y-0.5 motion-reduce:transition-none" /></a>
+      </Fragment>
+    </LandscapeHero>
+    <HomeIntroduction title={heading} />
+    <HomeTravelBenefits />
+    <section id="explore-tours" class="page-width pt-[clamp(46px,6vw,92px)]" aria-labelledby="home-tours-title">
+      <div class="mb-[clamp(24px,4vw,46px)] grid justify-items-center gap-[clamp(12px,2vw,22px)] text-center">
+        <p class="text-caption font-semibold tracking-[.15em] uppercase">Tailored itineraries</p>
+        <h2 id="home-tours-title" class="text-balance">Featured Tours in Peru</h2>
+        <p class="max-w-[52rem] text-body font-[number:var(--description-weight)] text-muted">Explore Peru on guided day tours and multi-day itineraries. Choose a route that interests you, then tailor your travel dates and accommodation to your trip.</p>
+      </div>
+      {featuredTours.length > 0 ? <TourCatalog tours={featuredTours} featured /> : <p class="text-center">No tours are available yet.</p>}
+      <a class="mx-auto mt-6.5 flex w-fit items-center gap-2.25 underline-offset-4 hover:underline" href="/tours/">View all tours <Icon name="arrow" size={16} /></a>
+    </section>
+    <HomeHotels />
+  </main>
+</Layout>

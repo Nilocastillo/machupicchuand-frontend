@@ -1,0 +1,54 @@
+---
+import ContactForm from '@/components/forms/ContactForm.astro';
+import ContentFrame from '@/components/layout/ContentFrame.astro';
+import MapEmbed from '@/components/layout/MapEmbed.astro';
+import Layout from '@/layouts/Layout.astro';
+import {
+  advisorHours, company, emailHref, emergencyHref, siteEmail, whatsappHref, whatsappNumber,
+} from '@/lib/site/site-config';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+
+const { heading, ...seo } = await getStaticPageSeo('contact');
+const [cusco, ...otherOffices] = company.offices;
+const eyebrow = 'text-small font-semibold tracking-[.08em] text-ink uppercase';
+const link = 'font-medium text-ink underline underline-offset-3 hover:text-primary-dark';
+---
+
+<Layout {...seo}>
+  <ContentFrame title={heading} headingClass="mb-5 text-center">
+    <p class:list={[eyebrow, 'text-center']}>Let's design your perfect trip.</p>
+    <div class="mx-auto mt-8 grid max-w-3xl gap-4 text-center text-body text-muted">
+      <p>Your trip will be personalised, just for you, by one of our travel advisors in Cusco.</p>
+      <p>
+        Tell us as much as you can about your wishes and needs. Then we can create your tailor-made trip, with accommodation,
+        activities and expert local guides, all to suit you.
+      </p>
+    </div>
+
+    <div class="mt-12">
+      <ContactForm />
+    </div>
+
+    <section class="mx-auto mt-[clamp(4rem,9vw,7rem)] max-w-3xl border-t border-border pt-[clamp(3rem,6vw,4.5rem)] text-center" aria-labelledby="talk-title">
+      <h2 id="talk-title" class="text-h3">Prefer to talk?</h2>
+      <p class="mt-4 text-body text-muted">
+        Message us on WhatsApp at <a class={link} href={whatsappHref} target="_blank" rel="noopener">{whatsappNumber}<span class="sr-only"> (opens in a new tab)</span></a>{' '}
+        ({advisorHours}) or write to <a class={link} href={emailHref}>{siteEmail}</a>.
+      </p>
+      <p class="mt-2 text-body text-muted">
+        Already on your trip? Our emergency line is open 24/7: <a class={link} href={emergencyHref}>{company.emergencyPhone}</a>.
+      </p>
+    </section>
+
+    <section class="mx-auto mt-[clamp(3rem,6vw,4.5rem)] max-w-5xl text-center" aria-labelledby="map-title">
+      <h2 id="map-title" class="text-h3">See you in {cusco.city}</h2>
+      <address class="mt-4 text-body text-muted not-italic">
+        {cusco.street}, {cusco.city}, Peru
+        {otherOffices.map((office) => <><br />Also in {office.street}, {office.region}</>)}
+      </address>
+      {cusco.mapEmbedSrc && (
+        <MapEmbed class="mt-8 aspect-[4/3] sm:aspect-[16/7]" src={cusco.mapEmbedSrc} title={`Map of our office in ${cusco.city}`} directionsHref={cusco.mapsHref} />
+      )}
+    </section>
+  </ContentFrame>
+</Layout>

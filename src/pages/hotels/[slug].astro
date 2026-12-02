@@ -1,0 +1,97 @@
+---
+import HotelFeature from '@/components/hotel/HotelFeature.astro';
+import RichText from '@/components/ui/RichText.astro';
+import Layout from '@/layouts/Layout.astro';
+import { getHotelDestinations, type HotelDestination } from '@/lib/hotels/hotels';
+import { hasBlockContent } from '@/lib/cms/blocks';
+import { mediaSrcset } from '@/lib/cms/media';
+import { breadcrumbList, metaDescription, withBrand } from '@/lib/site/seo';
+import { hotelDestinationPath } from '@/lib/site/routes';
+import { links } from '@/lib/site/site-config';
+
+interface Props { destination: HotelDestination; }
+
+export async function getStaticPaths() {
+  return (await getHotelDestinations()).map((destination) => ({
+    params: { slug: destination.slug },
+    props: { destination },
+  }));
+}
+
+const { destination } = Astro.props;
+const editorial = destination.hotelsPage;
+const title = editorial?.title?.trim() || `Hotels in ${destination.name}`;
+const hero = editorial?.heroImage ?? destination.coverImage;
+const heroTitle = editorial?.heroTitle?.trim() || '';
+const introduction = editorial?.introduction ?? [];
+const categories = new Map<number, HotelDestination['hotels']>();
+for (const hotel of destination.hotels) {
+  if (!Number.isInteger(hotel.stars) || hotel.stars < 1 || hotel.stars > 5) continue;
+  const group = categories.get(hotel.stars) ?? [];
+  group.push(hotel);
+  categories.set(hotel.stars, group);
+}
+const rankedCategories = [...categories].sort(([a], [b]) => b - a);
+const breadcrumbs = breadcrumbList([
+  { name: 'Home', path: '/' },
+  { name: links.hotels.label, path: links.hotels.href },
+  { name: destination.name, path: hotelDestinationPath(destination.slug) },
+], Astro.site);
+---
+
+<Layout title={withBrand(title)}
+  description={metaDescription(editorial?.subtitle) ?? `Explore hotels and accommodation in ${destination.name}, Peru.`}
+  image={hero?.url} imageAlt={hero?.alternativeText || title} imageWidth={hero?.width} imageHeight={hero?.height}
+  structuredData={breadcrumbs ? [breadcrumbs] : []} overlayHeader={Boolean(hero || heroTitle)}>
+  <main id="main">
+    {(hero || heroTitle) && (
+      <div class:list={[
+        'relative isolate grid place-items-center overflow-hidden bg-ink-deep pt-(--site-header-height) text-center text-paper',
+        hero && 'min-h-[clamp(25rem,72svh,49rem)]',
+      ]}>
+        {hero && (
+          <>
+            <img src={hero.url} srcset={mediaSrcset(hero)} sizes="100vw" width={hero.width} height={hero.height}
+              alt="" loading="eager" fetchpriority="high" class="absolute inset-0 -z-2 size-full object-cover" />
+            <span class="absolute inset-0 -z-1 bg-ink-deep/50" aria-hidden="true"></span>
+          </>
+        )}
+        <p class="page-width py-10 font-display text-hero leading-tight text-balance">{heroTitle || destination.name}</p>
+      </div>
+    )}
+    <div class="page-width pt-[clamp(2rem,6vw,5rem)]">
+      <nav class="mb-7 flex flex-wrap items-center justify-center gap-2 text-small text-muted" aria-label="Breadcrumb">
+        <a href={links.hotels.href} class="underline underline-offset-3">{links.hotels.label}</a>
+        <span aria-hidden="true">/</span><span aria-current="page">{destination.name}</span>
+      </nav>
+      <header class="mx-auto max-w-[62rem] text-center">
+        <h1 class="text-balance">{title}</h1>
+        {editorial?.subtitle?.trim() && <p class="mt-4 text-h5 font-medium text-pretty">{editorial.subtitle}</p>}
+        {hasBlockContent(introduction)
+          ? <RichText blocks={introduction} class="mx-auto mt-5 max-w-[78ch] text-muted [--rich-text-leading:1.75]" />
+          : destination.summary && <p class="mx-auto mt-5 max-w-[78ch] text-muted">{destination.summary}</p>}
+      </header>
+
+      {rankedCategories.length ? rankedCategories.map(([stars, hotels]) => {
+        const category = editorial?.categories.find((item) => item.stars === stars);
+        return (
+          <section aria-labelledby={`hotels-${stars}-stars`} class="mt-[clamp(3rem,8vw,7rem)] border-t border-border pt-[clamp(1.75rem,4vw,3rem)]">
+            <header class="mx-auto mb-7 max-w-[64rem] text-center sm:mb-10">
+              <h2 id={`hotels-${stars}-stars`} class="text-balance">{category?.title?.trim() || `Best ${stars}-Star Hotels in ${destination.name}`}</h2>
+              {category && hasBlockContent(category.introduction) && (
+                <RichText blocks={category.introduction} class="mx-auto mt-4 max-w-[82ch] text-muted [--rich-text-leading:1.7]" />
+              )}
+            </header>
+            <div class="grid gap-7 sm:gap-9">
+              {hotels.map((hotel) => <HotelFeature {hotel} destinationName={destination.name} />)}
+            </div>
+          </section>
+        );
+      }) : (
+        <p class="mt-8 border-t border-border pt-5 text-center text-muted">
+          <a class="underline underline-offset-4" href="/contact/">Ask our team about hotels in {destination.name}</a>.
+        </p>
+      )}
+    </div>
+  </main>
+</Layout>

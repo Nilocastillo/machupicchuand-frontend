@@ -1,0 +1,41 @@
+---
+import ContentFrame from '@/components/layout/ContentFrame.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Layout from '@/layouts/Layout.astro';
+import { getHotelDestinations } from '@/lib/hotels/hotels';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+import { mediaSrcset } from '@/lib/cms/media';
+import { hotelDestinationPath } from '@/lib/site/routes';
+
+const [{ heading, ...seo }, destinations] = await Promise.all([
+  getStaticPageSeo('hotels'),
+  getHotelDestinations(),
+]);
+---
+
+<Layout {...seo}>
+  <ContentFrame title={heading}>
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8" role="list">
+      {destinations.map(({ name, slug, coverImage, summary }) => (
+        <li class="min-w-0">
+          <a href={hotelDestinationPath(slug)}
+            class="group relative isolate flex h-full min-h-[min(104vw,30rem)] flex-col justify-end overflow-clip bg-ink-deep p-[clamp(1.25rem,3vw,2rem)] text-paper focus-visible:-outline-offset-5 lg:min-h-146.25">
+            {coverImage && (
+              <>
+                <img src={coverImage.url} srcset={mediaSrcset(coverImage)} sizes="(max-width: 639px) 90vw, (max-width: 1023px) 45vw, min(30vw, 459px)"
+                  width={coverImage.width} height={coverImage.height} loading="lazy" decoding="async" alt=""
+                  class="absolute inset-0 -z-2 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]" />
+                <span class="absolute inset-0 -z-1 bg-linear-to-t from-ink-deep from-4% via-ink-deep/78 via-38% to-transparent" aria-hidden="true"></span>
+              </>
+            )}
+            <h2 class="text-balance">{name}</h2>
+            {summary && <p class="mt-3 line-clamp-4 max-w-[44ch] text-body leading-relaxed text-paper/90">{summary}</p>}
+            <span class="mt-5 flex w-fit items-center gap-2 border-b border-current pb-1 text-small font-medium group-hover:text-gold">
+              View hotels in {name} <Icon name="arrow" size={16} class="-rotate-45" />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </ContentFrame>
+</Layout>

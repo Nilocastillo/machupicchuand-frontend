@@ -1,0 +1,29 @@
+---
+import HotelCards from '@/components/hotel/HotelCards.astro';
+import type { HotelDestination } from '@/lib/hotels/hotels';
+
+interface Props { destinations: HotelDestination[]; }
+const { destinations } = Astro.props;
+---
+
+<section id="accommodations" class="page-width pt-[clamp(45px,6vw,90px)]" aria-labelledby="accommodations-title" tabindex="-1">
+  <h2 id="accommodations-title" class="text-center text-balance">Recommended hotels</h2>
+  <p class="mx-auto mt-3 max-w-[52ch] text-center text-muted">Explore places to stay in the destinations on this itinerary.</p>
+  <fieldset class="mt-6 flex min-w-0 flex-wrap justify-center gap-x-2 gap-y-5">
+    <legend class="sr-only">Choose a destination</legend>
+    {destinations.map((destination, index) => {
+      const id = `accommodation-${destination.slug}`;
+      return (
+        <div class="contents">
+          <input type="radio" id={id} name="accommodation-destination" class="peer sr-only" checked={index === 0} />
+          <label for={id} class="inline-flex min-h-11 cursor-pointer items-center rounded-sm border border-border px-4 text-small text-muted hover:border-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-primary">
+            {destination.name}
+          </label>
+          <section aria-label={`Hotels in ${destination.name}`} class="order-1 hidden w-full min-w-0 peer-checked:block">
+            <HotelCards {destination} />
+          </section>
+        </div>
+      );
+    })}
+  </fieldset>
+</section>

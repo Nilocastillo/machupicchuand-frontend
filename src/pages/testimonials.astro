@@ -1,0 +1,14 @@
+---
+import ContentFrame from '@/components/layout/ContentFrame.astro';
+import Layout from '@/layouts/Layout.astro';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+
+const { heading, ...seo } = await getStaticPageSeo('testimonials');
+---
+
+{/* noindex while the page is empty; remove it (and the sitemap filter in astro.config.mjs) once testimonials are published. */}
+<Layout {...seo} noindex>
+  <ContentFrame title={heading}>
+    <p>No testimonials are available here yet.</p>
+  </ContentFrame>
+</Layout>

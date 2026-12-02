@@ -1,0 +1,127 @@
+---
+import LegalPage from '@/components/layout/LegalPage.astro';
+import Layout from '@/layouts/Layout.astro';
+import { company, emailHref, links, siteEmail, siteName, whatsappHref, whatsappNumber } from '@/lib/site/site-config';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+
+const { heading, ...seo } = await getStaticPageSeo('terms');
+const sections = [
+  { id: 'scope', label: 'About these terms' },
+  { id: 'booking', label: 'Requests and confirmation' },
+  { id: 'prices', label: 'Prices' },
+  { id: 'payments', label: 'Payments and deposits' },
+  { id: 'cancellations', label: 'Cancellations and changes' },
+  { id: 'our-changes', label: 'Changes by us' },
+  { id: 'included', label: 'What is included' },
+  { id: 'health', label: 'Health, risks and insurance' },
+  { id: 'responsibility', label: 'Our responsibility' },
+  { id: 'data', label: 'Personal data' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+
+<Layout {...seo}>
+  <LegalPage title={heading} updated="2026-11-30" {sections}>
+    <h2 id="scope">About these terms</h2>
+    <p>
+      {siteName} (<strong>{company.legalName}</strong>) is a travel agency and tour operator based in
+      Cusco, Peru. These terms apply to every tour and service booked through this website.
+    </p>
+    <p>By paying for a reservation, you confirm that you have read and accepted these terms on behalf of everyone in your group.</p>
+
+    <h2 id="booking">Reservation requests and confirmation</h2>
+    <p>
+      The form on each tour page sends a <strong>reservation request</strong>, not a confirmed booking. Our team checks availability and
+      replies by email or WhatsApp with the final itinerary and price.
+    </p>
+    <p>A booking is confirmed, and a contract is formed under these terms, once we have confirmed it in writing and received your deposit.</p>
+    <p>To book, we will ask each traveler for:</p>
+    <ul>
+      <li>full name exactly as it appears on the passport, and passport number;</li>
+      <li>occupation;</li>
+      <li>dietary restrictions, and any medical conditions or allergies relevant to the trip;</li>
+      <li>contact details and an emergency contact.</li>
+    </ul>
+    <p>
+      Permits and tickets with limited availability, such as Machu Picchu entrance tickets, are issued in the traveler's name with these
+      details, so please check them carefully.
+    </p>
+
+    <h2 id="prices">Prices</h2>
+    <ul>
+      <li>Prices on this website are <strong>per person</strong>, in the currency shown.</li>
+      <li>When a tour includes hotels, the price depends on the hotel category and the room type (single, double or triple).</li>
+      <li>The total shown in the booking form is an estimate; the price in your written confirmation is the one that applies.</li>
+      <li>
+        Hotel rates do not include Peru's 18% VAT (IGV), which applies to Peruvian residents. Foreign travelers are exempt when they show
+        their original passport and immigration card at check-in.
+      </li>
+    </ul>
+
+    <h2 id="payments">Payments and deposits</h2>
+    <ul>
+      <li>A <strong>deposit of 50%</strong> of the total price is due when you confirm your booking. The deposit is non-refundable.</li>
+      <li>The remaining <strong>50%</strong> must be paid before the tour starts, by the date given in your confirmation.</li>
+      <li>We accept payment by PayPal. Fees charged by banks or payment providers for transfers are paid by the traveler.</li>
+    </ul>
+    <p>If the balance is not paid on time, we may cancel the booking, and the deposit will not be refunded.</p>
+
+    <h2 id="cancellations">Cancellations and changes by you</h2>
+    <ul>
+      <li>Cancellations must be sent to us in writing, by email.</li>
+      <li>The 50% deposit is non-refundable.</li>
+      <li>
+        Changes of date or itinerary are subject to availability and may involve extra costs, such as fees for changing train tickets,
+        entrance tickets or accommodation, which we will tell you before making the change.
+      </li>
+    </ul>
+
+    <h2 id="our-changes">Changes or cancellations by us</h2>
+    <p>
+      We may need to change or cancel part of a trip because of events beyond our control, such as strikes, protests, flight cancellations,
+      weather, natural events or hotel overbooking. In that case we will offer you the best available alternative. Additional costs caused
+      by these events are paid by the traveler.
+    </p>
+
+    <h2 id="included">What is included and not included</h2>
+    <h3>Included</h3>
+    <ul>
+      <li>the services listed in your tour program and written confirmation;</li>
+      <li>breakfast at hotels, when accommodation is included, according to each hotel's standards.</li>
+    </ul>
+    <h3>Not included, unless your confirmation says otherwise</h3>
+    <ul>
+      <li>international and domestic flights, airport taxes and excess baggage;</li>
+      <li>visits or activities not listed in the program;</li>
+      <li>travel insurance;</li>
+      <li>tips and personal expenses.</li>
+    </ul>
+
+    <h2 id="health">Health, risks and travel insurance</h2>
+    <ul>
+      <li>Some tours, such as treks and high-altitude excursions, require good physical and mental condition. Please tell us about any health condition before booking.</li>
+      <li>Outdoor and adventure activities involve inherent risks, which the traveler accepts when booking.</li>
+      <li>Our guides are trained in first aid but are not medical professionals. Medical care and evacuation costs are paid by the traveler.</li>
+      <li>We strongly recommend comprehensive travel insurance that covers medical care, evacuation and cancellation.</li>
+    </ul>
+
+    <h2 id="responsibility">Our responsibility</h2>
+    <p>
+      We operate some services directly and contract others with trusted local providers, such as hotels, trains, transport and entrance
+      authorities. We choose these providers carefully, but we are not responsible for their acts or omissions; if a problem arises, we will
+      help you resolve it.
+    </p>
+
+    <h2 id="data">Personal data</h2>
+    <p>
+      We handle your personal data under Peruvian Law No. 29733, as explained in our <a href={links.privacy.href}>privacy policy</a>.
+      All our services follow our <a href={links.esnna.href}>ESNNA code of conduct</a>.
+    </p>
+
+    <h2 id="contact">Contact</h2>
+    <p>
+      For any question about these terms, write to <a href={emailHref}>{siteEmail}</a> or message us on
+      <a href={whatsappHref}>WhatsApp {whatsappNumber}</a>.
+    </p>
+  </LegalPage>
+</Layout>

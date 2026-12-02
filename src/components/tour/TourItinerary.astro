@@ -1,0 +1,95 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import RichText from '@/components/ui/RichText.astro';
+import type { Block } from '@/lib/cms/blocks';
+import type { ItineraryDay } from '@/lib/tours/tours';
+
+interface Props {
+  days: ItineraryDay[];
+  class?: string;
+}
+
+const { days, class: className } = Astro.props;
+const dayCopy = [
+  'text-muted [--rich-text-leading:1.75] has-[>figure]:flow-root',
+  '[&>figure:first-of-type]:mt-0 [&>figure:first-of-type>img]:aspect-square [&>figure:first-of-type>img]:w-full [&>figure:first-of-type>img]:rounded-none [&>figure:first-of-type>img]:object-cover',
+  '@min-[35rem]:[&>figure:first-of-type]:float-end @min-[35rem]:[&>figure:first-of-type]:ms-6 @min-[35rem]:[&>figure:first-of-type]:mb-4 @min-[35rem]:[&>figure:first-of-type]:w-[42%]',
+].join(' ');
+
+function positionDayImage(blocks: Block[]): Block[] {
+  const imageIndex = blocks.findIndex((block) => block.type === 'image' && block.image?.url);
+  const position = blocks[0]?.type === 'heading' ? 1 : 0;
+  if (imageIndex <= position) return blocks;
+
+  const description = [...blocks];
+  const [image] = description.splice(imageIndex, 1);
+  description.splice(position, 0, image!);
+  return description;
+}
+---
+
+<section id="itinerary" class:list={[
+  '[--day-gap:0.875rem] [--day-marker:2.375rem] md:[--day-gap:1.25rem] md:[--day-marker:2.75rem]',
+  className,
+]} aria-labelledby="itinerary-title" tabindex="-1">
+  <div class="mb-7 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1.5 md:mb-9">
+    <h2 id="itinerary-title" class="text-balance">Full Itinerary</h2>
+    <button class="flex min-h-11 items-center gap-2 text-caption text-primary-dark" type="button"
+      id="toggle-days" aria-expanded="true" aria-controls="itinerary-days">
+      <span data-itinerary-toggle-label>Collapse all</span>
+      <Icon name="down" size={13} />
+    </button>
+  </div>
+
+  <ol id="itinerary-days" role="list"
+    class="relative isolate before:pointer-events-none before:absolute before:top-[calc(var(--day-marker)/2)] before:bottom-0 before:left-[calc(var(--day-marker)/2)] before:-z-1 before:w-px before:-translate-x-1/2 before:bg-gold/35">
+    {days.map((day, index) => (
+      <li class:list={[
+        'relative pb-9 md:pb-12',
+        index > 0 && 'before:pointer-events-none before:absolute before:inset-x-0 before:-top-1 before:ms-[calc(var(--day-marker)+var(--day-gap))] before:h-px before:bg-muted/40',
+      ]}>
+        <details open class="day-details group/day">
+          <summary class="grid min-h-(--day-marker) cursor-pointer list-none grid-cols-[var(--day-marker)_minmax(0,1fr)_auto] items-center gap-(--day-gap) [&::-webkit-details-marker]:hidden">
+            <span class="grid size-(--day-marker) place-items-center self-start rounded-full border border-gold/50 bg-ink-deep font-display text-caption leading-none font-light whitespace-nowrap text-gold">
+              Day {day.day > 0 ? day.day : index + 1}
+            </span>
+            <h3 class="font-display text-h3 leading-tight font-light">{day.title}</h3>
+            <Icon name="plus" size={16} class="text-muted transition-transform duration-200 group-open/day:rotate-45 motion-reduce:transition-none" />
+          </summary>
+          <div class="@container ms-[calc(var(--day-marker)+var(--day-gap))] pt-3">
+            <RichText blocks={positionDayImage(day.description)} class={dayCopy} />
+            {day.stats.length > 0 && (
+              <dl class="mt-5 flex flex-wrap gap-5 bg-surface-muted px-4.5 py-3.75 text-small leading-[1.65]">
+                {day.stats.map((stat) => <div><dt class="text-muted">{stat.label}</dt><dd class="mt-1.25 font-semibold">{stat.value}</dd></div>)}
+              </dl>
+            )}
+          </div>
+        </details>
+      </li>
+    ))}
+  </ol>
+
+  <div class="grid grid-cols-[var(--day-marker)_minmax(0,1fr)] items-center gap-(--day-gap) text-caption text-gold-dark italic">
+    <Icon name="pin" size={28} class="justify-self-center" />
+    <span>The journey ends. The memories stay.</span>
+  </div>
+</section>
+
+<script>
+  const days = [...document.querySelectorAll<HTMLDetailsElement>('#itinerary-days .day-details')];
+  const toggle = document.querySelector<HTMLButtonElement>('#toggle-days');
+  const label = toggle?.querySelector('[data-itinerary-toggle-label]');
+
+  function syncToggle() {
+    const expanded = days.some((day) => day.open);
+    toggle?.setAttribute('aria-expanded', String(expanded));
+    if (label) label.textContent = expanded ? 'Collapse all' : 'Expand all';
+  }
+
+  toggle?.addEventListener('click', () => {
+    const shouldOpen = !days.some((day) => day.open);
+    days.forEach((day) => { day.open = shouldOpen; });
+    syncToggle();
+  });
+  days.forEach((day) => day.addEventListener('toggle', syncToggle));
+</script>

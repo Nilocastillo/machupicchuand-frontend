@@ -1,0 +1,56 @@
+---
+import HotelCarousel from '@/components/hotel/HotelCarousel.astro';
+import HotelDialog from '@/components/hotel/HotelDialog.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { firstParagraph, type Hotel } from '@/lib/hotels/hotels';
+import { mediaSrcset } from '@/lib/cms/media';
+
+interface Props { hotel: Hotel; destinationName: string; }
+const { hotel, destinationName } = Astro.props;
+const id = `hotel-${hotel.documentId}`;
+const location = `${destinationName}, Peru`;
+const cover = hotel.coverImage;
+const summary = firstParagraph(hotel.description);
+---
+
+<article aria-labelledby={`${id}-listing-title`}
+  class:list={[
+    'grid border border-border bg-paper',
+    cover && 'md:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)]',
+  ]}>
+  {cover && (
+    <div class="relative min-h-64 md:min-h-112">
+      <img src={cover.url} srcset={mediaSrcset(cover)} sizes="(max-width: 767px) 90vw, min(31vw, 465px)"
+        width={cover.width} height={cover.height} alt={cover.alternativeText?.trim() || hotel.name}
+        loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />
+    </div>
+  )}
+  <div class="min-w-0 px-[clamp(1.25rem,3vw,3rem)] py-[clamp(1.5rem,3vw,2.75rem)]">
+    <header>
+      <p class="text-caption font-semibold tracking-wide text-muted uppercase">{location}</p>
+      <h3 id={`${id}-listing-title`} class="mt-1.5 font-display text-h3 text-balance">{hotel.name}</h3>
+    </header>
+    {summary && <p class="mt-4 max-w-[98ch] text-body leading-relaxed wrap-anywhere text-muted">{summary}</p>}
+    <button type="button" commandfor={id} command="show-modal" aria-haspopup="dialog" data-hotel-dialog
+      class="mt-4 inline-flex min-h-11 items-center gap-2 text-small font-semibold underline underline-offset-6 hover:text-primary-dark">
+      View more<span class="sr-only"> about {hotel.name}</span><Icon name="arrow" size={16} class="-rotate-45" />
+    </button>
+    {hotel.gallery.length > 0 && (
+      <div class="mt-4.5">
+        <HotelCarousel label={`${hotel.name} photo previews`} layout="thumbnails" multiple={hotel.gallery.length > 1}>
+          {hotel.gallery.map(({ image, alt, caption }) => (
+            <li class="min-w-0 snap-start">
+              <figure class="relative isolate grid aspect-square items-end overflow-clip bg-ink-deep text-paper">
+                <img src={image.url} srcset={mediaSrcset(image)} sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, min(15vw, 200px)"
+                  width={image.width} height={image.height} alt={alt?.trim() || image.alternativeText?.trim() || hotel.name}
+                  loading="lazy" decoding="async" class="absolute inset-0 -z-1 size-full object-cover" />
+                {caption?.trim() && <figcaption class="bg-linear-to-t from-ink-deep/90 to-transparent px-2 pt-5 pb-2 text-center text-caption wrap-anywhere">{caption}</figcaption>}
+              </figure>
+            </li>
+          ))}
+        </HotelCarousel>
+      </div>
+    )}
+  </div>
+  <HotelDialog {hotel} {id} {location} />
+</article>

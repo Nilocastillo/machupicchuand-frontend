@@ -1,0 +1,79 @@
+---
+import LegalPage from '@/components/layout/LegalPage.astro';
+import Layout from '@/layouts/Layout.astro';
+import { emailHref, links, siteEmail } from '@/lib/site/site-config';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+
+const { heading, ...seo } = await getStaticPageSeo('cookies');
+const sections = [
+  { id: 'what', label: 'What cookies are' },
+  { id: 'our-use', label: 'What this website uses' },
+  { id: 'third-parties', label: 'Third-party services' },
+  { id: 'control', label: 'How to control them' },
+  { id: 'changes', label: 'Changes to this policy' },
+];
+---
+
+<Layout {...seo}>
+  <LegalPage title={heading} updated="2026-12-02" {sections}>
+    <p>
+      This policy explains which cookies and similar technologies this website uses and how you can control them.
+      In short: <strong>we do not use analytics, advertising or tracking cookies.</strong>
+    </p>
+
+    <h2 id="what">What cookies are</h2>
+    <p>
+      Cookies are small text files that a website stores in your browser to remember information about your visit. Websites can also use
+      similar technologies, such as the browser's local or session storage, for the same purpose.
+    </p>
+
+    <h2 id="our-use">What this website uses</h2>
+    <p>This website does not set its own cookies. It uses one technology that is strictly necessary for a feature you ask for:</p>
+    <div class="mt-4 overflow-x-auto rounded-lg border border-border" role="region" aria-label="Browser storage used by this website" tabindex="0">
+      <table class="w-full min-w-[36rem] border-collapse text-small">
+        <thead class="bg-surface-muted text-start text-ink">
+          <tr>
+            <th scope="col" class="px-4 py-3 text-start font-semibold">Name</th>
+            <th scope="col" class="px-4 py-3 text-start font-semibold">Type</th>
+            <th scope="col" class="px-4 py-3 text-start font-semibold">Purpose</th>
+            <th scope="col" class="px-4 py-3 text-start font-semibold">Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-t border-border align-top">
+            <td class="px-4 py-3 font-mono text-caption text-ink">tour-booking:&lt;tour&gt;</td>
+            <td class="px-4 py-3">Session storage (necessary)</td>
+            <td class="px-4 py-3">Remembers your trip choices in the booking form (travelers, date, hotel and room) if you reload the page. It never contains your name or contact details and is not sent to us.</td>
+            <td class="px-4 py-3">Until you close the tab or send the request</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Because this storage is only used to provide a feature you request, it does not need your consent. If we ever add analytics or
+      advertising tools, we will update this policy and ask for your consent before activating them.
+    </p>
+
+    <h2 id="third-parties">Third-party services</h2>
+    <p>
+      This website does not load third-party tracking scripts. Our fonts and images are served from our own servers.
+      Our contact page offers a Google Maps map of our office, but it only loads when you press <strong>Show map</strong>; until then,
+      nothing is requested from Google. Once loaded, Google may set its own cookies, as described in
+      <a href="https://policies.google.com/technologies/cookies" rel="noopener">Google's cookie policy</a>.
+      Some links take you to other services, such as WhatsApp or Tripadvisor; once you are on their websites, their own cookie policies apply.
+    </p>
+
+    <h2 id="control">How to control cookies and storage</h2>
+    <p>
+      You can delete cookies and site data, or block them, in your browser settings (for example in Chrome, Firefox, Safari or Edge, under
+      privacy or site data). Blocking session storage only means the booking form will not remember your choices after a reload.
+    </p>
+    <p>
+      To learn how we handle personal data, read our <a href={links.privacy.href}>privacy policy</a>. For questions, write to
+      <a href={emailHref}>{siteEmail}</a>.
+    </p>
+
+    <h2 id="changes">Changes to this policy</h2>
+    <p>We will update this page whenever the technologies we use change. The date at the top shows the latest version.</p>
+  </LegalPage>
+</Layout>

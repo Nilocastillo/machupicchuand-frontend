@@ -1,0 +1,89 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import type { EntryCard } from '@/lib/site/site-content';
+import { mediaSrcset } from '@/lib/cms/media';
+
+interface Props {
+  items: EntryCard[];
+}
+const { items } = Astro.props;
+// Same grid as TourCatalog's three-column layout, so the same sizes hint applies.
+const sizes = [
+  '(max-width: 620px) calc(100vw - 40px)',
+  '(max-width: 767px) calc((100vw - 60px) / 2)',
+  '(max-width: 900px) calc((100vw - 104px) / 2)',
+  '(max-width: 1000px) calc((100vw - 128px) / 3)',
+  '(max-width: 1520px) calc((100vw - 144px) / 3)',
+  '459px',
+].join(', ');
+---
+
+<ul class="grid gap-5 md:gap-6 [@media(width>620px)]:grid-cols-2 [@media(width>900px)]:grid-cols-3 [@media(width>1000px)]:gap-8" role="list">
+  {items.map(({ title, href, image, detail }, index) => {
+    const srcset = image ? mediaSrcset(image) : undefined;
+    return (
+      <li>
+        <a
+          class:list={[
+            'place-card group/place relative isolate flex aspect-4/3 flex-col justify-end overflow-hidden rounded-md p-(--card-inset) text-paper [--card-inset:clamp(20px,2.4vw,28px)] focus-visible:outline-offset-4 [@media(width>620px)]:aspect-4/5',
+            image ? 'bg-ink-deep' : 'bg-primary-dark',
+          ]}
+          href={href}
+        >
+          {image && <img
+            class="absolute inset-0 -z-2 size-full object-cover transition-transform duration-700 ease-out group-hover/place:scale-[1.05] group-focus-visible/place:scale-[1.05] motion-reduce:transition-none"
+            src={image.url}
+            width={image.width}
+            height={image.height}
+            srcset={srcset}
+            sizes={srcset ? sizes : undefined}
+            alt=""
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : undefined}
+            decoding="async"
+          />}
+          <span class="place-card-copy relative grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 gap-y-2">
+            <span class="font-display text-[clamp(1.5rem,1.2rem+1.1vw,2.125rem)] leading-[1.08] font-[number:var(--heading-weight,400)] tracking-[-.02em] text-balance wrap-anywhere">{title}</span>
+            <span class="row-span-2 grid size-11 place-items-center self-end rounded-full border border-paper/60 transition-[background-color,border-color,color,translate] duration-300 group-hover/place:translate-x-0.5 group-hover/place:border-gold group-hover/place:bg-gold group-hover/place:text-ink-deep group-focus-visible/place:border-gold group-focus-visible/place:bg-gold group-focus-visible/place:text-ink-deep motion-reduce:transition-none" aria-hidden="true">
+              <Icon name="arrow" size={20} />
+            </span>
+            {detail && <span class="line-clamp-2 text-small leading-[1.6] text-pretty text-paper/90">{detail}</span>}
+          </span>
+        </a>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  /* Light veil over the whole photo that lifts on hover, like TourCatalog's .has-cover. */
+  .place-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in oklch, var(--color-ink-deep) 14%, transparent);
+    transition: opacity 0.6s ease;
+  }
+  .place-card:hover::before,
+  .place-card:focus-visible::before { opacity: 0; }
+
+  /* Stable bottom shade behind the copy: keeps text at >= 4.5:1 regardless of the photo. */
+  .place-card-copy::before {
+    content: '';
+    position: absolute;
+    inset-inline: calc(-1 * var(--card-inset));
+    top: -7rem;
+    bottom: calc(-1 * var(--card-inset));
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg in oklch,
+      transparent,
+      color-mix(in oklch, var(--color-ink-deep) 62%, transparent) 5rem,
+      color-mix(in oklch, var(--color-ink-deep) 92%, transparent));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .place-card::before { transition: none; }
+  }
+</style>

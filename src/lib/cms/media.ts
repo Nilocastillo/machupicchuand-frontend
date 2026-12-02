@@ -1,0 +1,58 @@
+/** Image fields as Strapi returns them, normalised to absolute http(s) URLs. */
+export interface Media {
+  url: string;
+  alternativeText?: string | null;
+  caption?: string | null;
+  width?: number;
+  height?: number;
+  formats?: Record<string, { url: string; width?: number; height?: number }>;
+}
+
+export function imageUrl(value: string | undefined, origin?: string): string | undefined {
+  if (typeof value !== 'string' || !value.trim()) return undefined;
+  const url = value.trim();
+  if (!origin && /^\/(?!\/)/.test(url)) return url;
+  try {
+    const parsed = origin ? new URL(url, origin) : new URL(url);
+    return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function dimension(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
+export function media(image: Media | null | undefined, origin?: string): Media | null {
+  const url = imageUrl(image?.url, origin);
+  if (!image || !url) return null;
+  return {
+    ...image,
+    url,
+    width: dimension(image.width),
+    height: dimension(image.height),
+    formats: Object.fromEntries(
+      Object.entries(image.formats ?? {}).flatMap(([name, format]) => {
+        const formatUrl = imageUrl(format.url, origin);
+        return formatUrl ? [[name, {
+          ...format,
+          url: formatUrl,
+          width: dimension(format.width),
+          height: dimension(format.height),
+        }]] : [];
+      }),
+    ),
+  };
+}
+
+export function mediaSrcset(image: Media): string | undefined {
+  const sources = new Map<number, string>();
+  for (const format of Object.values(image.formats ?? {})) {
+    if (format.width) sources.set(format.width, format.url);
+  }
+  if (image.width) sources.set(image.width, image.url);
+  if (sources.size === 0) return undefined;
+  return [...sources].sort(([a], [b]) => a - b)
+    .map(([width, url]) => `${url} ${width}w`).join(', ');
+}

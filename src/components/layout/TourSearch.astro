@@ -1,0 +1,181 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { minQueryLength } from '@/lib/tours/tour-search';
+---
+
+<button type="button" data-open-tour-search aria-haspopup="dialog" aria-controls="tour-search"
+  class="group/trigger flex h-10 w-[clamp(8rem,10.5vw,11rem)] shrink-0 items-center gap-2 rounded-full border border-current/45 bg-current/8 px-2.5 text-small whitespace-nowrap text-current transition-[background-color,border-color] hover:border-current/65 hover:bg-current/12 hover:text-(color:--header-accent) supports-backdrop-filter:backdrop-blur-sm header-compact:ml-auto header-compact:size-11 header-compact:justify-center header-compact:border-current/35 header-compact:px-0 xl:px-3.5">
+  <Icon name="search" size={18} class="shrink-0 transition-transform duration-200 group-hover/trigger:scale-110 motion-reduce:transition-none" />
+  <span class="header-compact:sr-only">Search tours</span>
+</button>
+
+<dialog id="tour-search" aria-labelledby="tour-search-title" closedby="any"
+  class="fixed inset-x-0 top-(--search-top) bottom-auto mx-auto my-0 max-h-[calc(100dvh-var(--search-top)-1rem)] w-[calc(100%-2rem)] max-w-xl overscroll-contain overflow-hidden rounded-xl border border-paper/75 bg-paper text-ink shadow-[0_24px_60px_-20px_color-mix(in_oklch,var(--color-ink-deep)_55%,transparent)] [--focus-color:var(--color-ink)] [--search-top:1rem] open:flex open:flex-col backdrop:overscroll-contain backdrop:overflow-hidden backdrop:bg-ink-deep/35 supports-backdrop-filter:bg-paper/95 supports-backdrop-filter:backdrop-blur-[12px] md:[--search-top:min(12dvh,7rem)]">
+  <div class="flex shrink-0 items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-6">
+    <div class="min-w-0">
+      <p class="flex items-center gap-2 text-caption font-medium tracking-[.14em] text-muted uppercase">
+        <span class="h-px w-5 bg-gold-dark" aria-hidden="true"></span>Tour finder
+      </p>
+      <h2 id="tour-search-title" class="mt-1 text-h2 leading-tight font-light">Search tours</h2>
+    </div>
+    <form method="dialog">
+      <button type="submit" aria-label="Close tour search" class="grid size-11 place-items-center rounded-full border border-ink/15 text-muted transition-colors hover:border-ink/35 hover:bg-surface-muted hover:text-danger-dark focus-visible:outline-offset-2">
+        <Icon name="close" size={18} />
+      </button>
+    </form>
+  </div>
+
+  <form role="search" aria-label="Search by tour name" data-tour-search-form class="shrink-0 px-5 pt-4 pb-4 sm:px-7">
+    <label for="tour-search-query" class="sr-only">Tour name</label>
+    <div class="group/field relative flex items-center rounded-full border border-ink/45 bg-paper shadow-[inset_0_1px_2px_color-mix(in_oklch,var(--color-ink)_6%,transparent)] transition-[border-color,box-shadow] hover:border-ink/70 focus-within:border-ink focus-within:ring-4 focus-within:ring-gold/45">
+      <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 start-1.5 flex items-center">
+        <span class="grid size-10 place-items-center rounded-full bg-surface-muted text-ink transition-colors group-focus-within/field:bg-gold/40">
+          <Icon name="search" size={18} />
+        </span>
+      </span>
+      <input id="tour-search-query" type="search" placeholder="Enter a tour name" autocomplete="off" autocorrect="off"
+        autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-describedby="tour-search-status" autofocus
+        class="h-13 w-full min-w-0 rounded-full bg-transparent pr-4 pl-14 text-control text-ink placeholder:font-light placeholder:text-muted focus-visible:outline-hidden [&::-webkit-search-cancel-button]:grayscale" />
+    </div>
+  </form>
+
+  <div class="min-h-0 max-h-[min(50dvh,24rem)] overflow-y-auto overscroll-contain px-5 pb-4 sm:px-7" data-tour-search-scroll>
+    <div class="flex min-h-9 items-center justify-between gap-3">
+      <p id="tour-search-status" role="status" class="pt-0.5 pb-2 text-caption font-medium tracking-[.04em] text-muted">Enter at least {minQueryLength} characters.</p>
+      <button type="button" data-tour-search-retry hidden class="min-h-11 rounded-full px-3 text-small font-medium text-danger-dark underline underline-offset-3 hover:bg-danger-tint">
+        Try again
+      </button>
+    </div>
+    <ul role="list" class="grid gap-1 inert:opacity-50" data-tour-search-results></ul>
+  </div>
+
+  <template data-tour-search-result>
+    <li>
+      <a class="group/result flex min-h-14 items-center justify-between gap-3 rounded-lg border border-transparent px-3 py-3 transition-colors hover:border-gold/60 hover:bg-gold/12 focus-visible:border-gold/60 focus-visible:bg-gold/12 focus-visible:-outline-offset-2">
+        <span class="flex min-w-0 items-center gap-3">
+          <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-surface-muted text-ink/70 transition-colors group-hover/result:bg-paper group-focus-visible/result:bg-paper">
+            <Icon name="mountain" size={17} />
+          </span>
+          <span class="grid min-w-0 gap-0.5">
+            <span data-tour-search-name class="wrap-anywhere font-display text-h5 leading-tight tracking-[-.015em]"></span>
+            <span data-tour-search-duration class="inline-flex wrap-anywhere text-caption text-muted empty:hidden"></span>
+          </span>
+        </span>
+        <span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-[background-color,color,translate] group-hover/result:translate-x-0.5 group-hover/result:bg-ink group-hover/result:text-gold group-focus-visible/result:bg-ink group-focus-visible/result:text-gold motion-reduce:transition-none">
+          <Icon name="arrow" size={16} />
+        </span>
+      </a>
+    </li>
+  </template>
+</dialog>
+
+
+<style>
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    #tour-search { background-color: var(--color-paper); }
+    #tour-search, [data-open-tour-search] { backdrop-filter: none; }
+  }
+</style>
+
+<script>
+  import { tourPath } from '@/lib/site/routes';
+  import {
+    indexTours, matchTours, minQueryLength, normalizeSearch, resultsMessage, type IndexedTour, type SearchTour,
+  } from '@/lib/tours/tour-search';
+
+  function initTourSearch() {
+    const trigger = document.querySelector<HTMLButtonElement>('[data-open-tour-search]');
+    const dialog = document.querySelector<HTMLDialogElement>('#tour-search');
+    const form = dialog?.querySelector<HTMLFormElement>('[data-tour-search-form]');
+    const input = form?.querySelector<HTMLInputElement>('input[type="search"]');
+    const scroll = dialog?.querySelector<HTMLElement>('[data-tour-search-scroll]');
+    const results = dialog?.querySelector<HTMLUListElement>('[data-tour-search-results]');
+    const status = dialog?.querySelector<HTMLElement>('#tour-search-status');
+    const retry = dialog?.querySelector<HTMLButtonElement>('[data-tour-search-retry]');
+    const template = dialog?.querySelector<HTMLTemplateElement>('[data-tour-search-result]');
+    if (!trigger || !dialog || !form || !input || !scroll || !results || !status || !retry || !template) return;
+
+    const initialMessage = status.textContent;
+    const searchDelay = 300;
+    let index: Promise<IndexedTour[]> | undefined;
+    let searchTimer: number | undefined;
+    let searchId = 0;
+
+    const getIndex = () => index ??= (async () => {
+      const response = await fetch('/tour-search.json');
+      if (!response.ok) throw new Error('Tour search is unavailable.');
+      return indexTours(await response.json() as SearchTour[]);
+    })().catch((error) => {
+      index = undefined;
+      throw error;
+    });
+
+    const queueSearch = () => {
+      window.clearTimeout(searchTimer);
+      const id = ++searchId;
+      const query = normalizeSearch(input.value);
+      retry.hidden = true;
+      if (query.length < minQueryLength) {
+        results.replaceChildren();
+        results.inert = false;
+        status.textContent = initialMessage;
+        return;
+      }
+
+      results.inert = true;
+      searchTimer = window.setTimeout(async () => {
+        const isCurrent = () => dialog.open && id === searchId;
+        if (!isCurrent()) return;
+        if (!index) status.textContent = 'Searching tours…';
+        try {
+          const tours = await getIndex();
+          if (!isCurrent()) return;
+
+          const matches = matchTours(tours, query);
+          const rows = document.createDocumentFragment();
+          for (const { title, shortTitle, duration, slug } of matches) {
+            const row = document.importNode(template.content, true);
+            const link = row.querySelector('a');
+            const titleLabel = row.querySelector('[data-tour-search-name]');
+            const durationLabel = row.querySelector('[data-tour-search-duration]');
+            if (!link || !titleLabel || !durationLabel) continue;
+            link.href = tourPath(slug);
+            titleLabel.textContent = shortTitle?.trim() || title;
+            durationLabel.textContent = duration?.trim() ?? '';
+            rows.append(row);
+          }
+
+          results.replaceChildren(rows);
+          scroll.scrollTop = 0;
+          status.textContent = resultsMessage(matches.length);
+        } catch {
+          if (!isCurrent()) return;
+          results.replaceChildren();
+          status.textContent = 'Could not load tours.';
+          retry.hidden = false;
+        } finally {
+          if (isCurrent()) results.inert = false;
+        }
+      }, searchDelay);
+    };
+
+    trigger.addEventListener('click', () => {
+      dialog.showModal();
+      if (results.inert) queueSearch();
+    });
+    dialog.addEventListener('close', () => {
+      if (!dialog.open) window.clearTimeout(searchTimer);
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!results.inert) results.querySelector('a')?.focus();
+    });
+    input.addEventListener('input', queueSearch);
+    retry.addEventListener('click', () => {
+      input.focus();
+      queueSearch();
+    });
+  }
+
+  initTourSearch();
+</script>

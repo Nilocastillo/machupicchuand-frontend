@@ -1,0 +1,24 @@
+---
+const reviewsUrl = 'https://www.tripadvisor.com/Attraction_Review-g294314-d10075985-Reviews-Machu_Picchu_Peru_Tours-Cusco_Cusco_Region.html';
+const benefit = 'px-[clamp(14px,2.6vw,32px)] py-[clamp(16px,2.4vw,28px)]';
+const heading = 'font-display font-[number:var(--heading-weight,400)]';
+const description = 'mx-auto mt-2.5 max-w-[39ch] text-body font-[number:var(--description-weight,400)] leading-[1.65] text-muted';
+---
+
+<section class="page-width pt-[clamp(40px,6vw,72px)] text-center" aria-labelledby="why-travel-title">
+  <h2 id="why-travel-title" class="text-balance">Why Travel With Machu Picchu Peru Tours?</h2>
+  <ul class="mt-[clamp(18px,3vw,28px)] grid divide-y divide-border [@media(width>700px)]:grid-cols-3 [@media(width>700px)]:divide-x [@media(width>700px)]:divide-y-0" role="list">
+    <li class={benefit}>
+      <h3 class={heading}>Handpicked Hotels</h3>
+      <p class={description}>Stay in hotels selected for their location, comfort, and service, with a choice of hotel categories for your itinerary.</p>
+    </li>
+    <li class={benefit}>
+      <h3 class={heading}>Personalized Service</h3>
+      <p class={description}>Work directly with our team in Cusco to choose travel dates, arrange transfers, and spend more time in the places that interest you.</p>
+    </li>
+    <li class={benefit}>
+      <h3 class={heading}>Traveler Reviews</h3>
+      <p class={description}>See what travelers say about their guides and itineraries. Read <a class="text-primary-dark underline underline-offset-3 hover:text-primary" href={reviewsUrl} target="_blank" rel="noopener noreferrer">reviews of Machu Picchu Peru Tours on Tripadvisor</a>.</p>
+    </li>
+  </ul>
+</section>

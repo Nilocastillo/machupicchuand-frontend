@@ -1,0 +1,106 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { formatTourDestinations, type TourCardData } from '@/lib/tours/tours';
+import { mediaSrcset } from '@/lib/cms/media';
+import { tourPath } from '@/lib/site/routes';
+
+interface Props { tours: TourCardData[]; featured?: boolean; columns?: 2 | 3; matchFeaturedHeight?: boolean; }
+const { tours, featured = false, columns = 2, matchFeaturedHeight = false } = Astro.props;
+const featuredLayout = featured && tours.length >= 5;
+const threeColumns = !featuredLayout && columns === 3;
+const useFeaturedHeight = featured || matchFeaturedHeight;
+const proportionalHeight = threeColumns && !useFeaturedHeight;
+const smallCoverSizes = [
+  '(max-width: 620px) calc(100vw - 40px)',
+  '(max-width: 767px) calc((100vw - 60px) / 2)',
+];
+const coverSizes = [
+  ...smallCoverSizes,
+  '(max-width: 1000px) calc((100vw - 104px) / 2)',
+  '(max-width: 1520px) calc((100vw - 112px) / 2)',
+  '704px',
+].join(', ');
+const threeColumnCoverSizes = [
+  ...smallCoverSizes,
+  '(max-width: 900px) calc((100vw - 104px) / 2)',
+  '(max-width: 1000px) calc((100vw - 128px) / 3)',
+  '(max-width: 1520px) calc((100vw - 144px) / 3)',
+  '459px',
+].join(', ');
+---
+
+<ul class:list={[
+  'grid gap-5 md:gap-6 [@media(width>620px)]:grid-cols-2 [@media(width>1000px)]:gap-8',
+  featuredLayout && '[@media(width>900px)]:grid-cols-6',
+  threeColumns && '[@media(width>900px)]:grid-cols-3',
+]} role="list">
+  {tours.map((tour, index) => {
+    const portrait = featuredLayout && index >= 2 && index < 5;
+    const cover = tour.coverImage;
+    const srcset = cover ? mediaSrcset(cover) : undefined;
+    const destinations = formatTourDestinations(tour.destinations);
+
+    return (
+      <li class:list={[
+        featuredLayout && (portrait ? '[@media(width>900px)]:col-span-2' : '[@media(width>900px)]:col-span-3'),
+        proportionalHeight && '[@media(width>900px)]:@container',
+      ]}>
+        <a class:list={[
+          'group/card relative isolate flex aspect-square min-h-full flex-col justify-between gap-12 overflow-hidden bg-ink-deep p-(--card-inset) text-paper [--card-inset:clamp(20px,3vw,32px)] focus-visible:outline-offset-4',
+          (threeColumns || useFeaturedHeight) && '[@media(width>900px)]:aspect-auto [@media(width>900px)]:h-full',
+          threeColumns && '[@media(width>900px)]:gap-7',
+          proportionalHeight && '[@media(width>900px)]:min-h-[150cqi]',
+          useFeaturedHeight && '[@media(width>900px)]:min-h-[585px]',
+          cover && 'has-cover before:absolute before:inset-0 before:-z-1',
+        ]} href={tourPath(tour.slug)}>
+          {cover && <img
+            class="absolute inset-0 -z-2 size-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-[1.05] motion-reduce:transition-none"
+            src={cover.url}
+            width={cover.width}
+            height={cover.height}
+            srcset={srcset}
+            sizes={srcset ? (portrait || threeColumns ? threeColumnCoverSizes : coverSizes) : undefined}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />}
+          <span class="flex items-center gap-2.5 text-caption leading-[1.65] uppercase transition-opacity duration-300 group-hover/card:opacity-80">
+            <span class="grid size-10.5 flex-none place-items-center rounded-full border border-dashed border-paper/68 transition-colors duration-300 group-hover/card:border-gold/60 group-hover/card:text-gold"><Icon name="peru" size={26} /></span>Peru
+          </span>
+          <span class:list={[
+            'relative grid gap-1.75 wrap-anywhere',
+            cover && 'tour-card-copy before:absolute before:inset-x-[calc(-1*var(--card-inset))] before:-top-16 before:bottom-[calc(-1*var(--card-inset))] before:-z-1',
+          ]}>
+            <span class="text-small leading-[1.65] font-light">{tour.duration}</span>
+            <span class="font-display text-h3 leading-[1.2] font-[number:var(--heading-weight,400)] tracking-[-.015em]">{tour.shortTitle || tour.title}</span>
+            {destinations && <span class="text-small leading-[1.65] font-[number:var(--description-weight,inherit)]">{destinations}</span>}
+          </span>
+        </a>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .has-cover::before {
+    background: linear-gradient(180deg in oklch,
+      color-mix(in oklch, var(--color-ink-deep) 72%, transparent),
+      color-mix(in oklch, var(--color-ink-deep) 64%, transparent) calc(var(--card-inset) + 30px),
+      transparent 34%);
+    opacity: 1;
+    transition: opacity 0.6s ease;
+  }
+  .has-cover:hover::before,
+  .has-cover:focus-visible::before {
+    opacity: 0.72;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .has-cover::before { transition: none; }
+  }
+  .tour-card-copy::before {
+    background: linear-gradient(180deg in oklch,
+      transparent,
+      color-mix(in oklch, var(--color-ink-deep) 76%, transparent) 64px,
+      color-mix(in oklch, var(--color-ink-deep) 95%, transparent));
+  }
+</style>

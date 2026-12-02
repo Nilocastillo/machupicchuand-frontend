@@ -1,0 +1,110 @@
+---
+import LegalPage from '@/components/layout/LegalPage.astro';
+import Layout from '@/layouts/Layout.astro';
+import { company, emailHref, emergencyHref, siteEmail, siteName } from '@/lib/site/site-config';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+
+const { heading, ...seo } = await getStaticPageSeo('esnna');
+const sections = [
+  { id: 'commitment', label: 'Our commitment' },
+  { id: 'what-is-esnna', label: 'What ESNNA is' },
+  { id: 'law', label: 'Legal framework in Peru' },
+  { id: 'commitments', label: 'What we commit to' },
+  { id: 'travelers', label: 'Notice to travelers' },
+  { id: 'report', label: 'How to report a case' },
+];
+const commitments = [
+  'Keep an ethics policy that rejects the sexual exploitation of children and adolescents and protects minors.',
+  'Never offer, promote or sell any program, package or service linked to it.',
+  'Never give travelers information about places where it is arranged, and never take them there.',
+  'Never bring minors to the places where travelers are staying.',
+  'Never provide vehicles or transport on tourist routes for these purposes.',
+  'Require accommodation providers not to admit minors to rooms unless they are with a parent, guardian or responsible adult with documents.',
+  'Report any case we learn of to the competent authorities immediately, and keep internal reporting channels.',
+  'Train all our staff, including guides, drivers and office staff.',
+  'Share this policy with our suppliers and ask them to commit to it.',
+  'Inform travelers of the legal consequences of these crimes in Peru.',
+  'Display the Code of Conduct and MINCETUR prevention material in our offices.',
+  'Report our prevention actions every year to the regional tourism authority or MINCETUR.',
+];
+const channels = [
+  { channel: 'Línea 100', who: 'Ministry of Women and Vulnerable Populations', use: 'Free guidance and reporting of violence.', href: 'tel:100' },
+  { channel: '105', who: 'Peruvian National Police', use: 'Emergencies and immediate risk.', href: 'tel:105' },
+  { channel: 'Police station or Public Prosecutor', who: 'Nearest office', use: 'Formal complaint.', href: undefined },
+];
+---
+
+<Layout {...seo}>
+  <LegalPage title={heading} updated="2026-11-30" {sections}>
+    <h2 id="commitment">Our commitment</h2>
+    <p>
+      {siteName} firmly rejects the sexual exploitation of children and adolescents in travel and tourism (ESNNA, for its
+      Spanish initials). We have adopted the Code of Conduct approved by Peru's Ministry of Foreign Trade and Tourism (MINCETUR), and it
+      applies to our staff, guides, drivers, suppliers and partners.
+    </p>
+    <p>
+      <strong>In short:</strong> we do not offer, promote or facilitate any form of it, we report every case we learn of to the authorities,
+      and we tell travelers about the penalties under Peruvian law.
+    </p>
+
+    <h2 id="what-is-esnna">What ESNNA is</h2>
+    <p>
+      ESNNA is the use of any person under 18 in sexual activities in exchange for money, goods, favors or any other benefit, for them or for
+      a third party. A child or adolescent can never consent to their own exploitation.
+    </p>
+
+    <h2 id="law">Legal framework in Peru</h2>
+    <ul>
+      <li><strong>Ministerial Resolution No. 430-2018-MINCETUR</strong>, which approves the ESNNA Code of Conduct for tourism service providers.</li>
+      <li><strong>General Tourism Law, Law No. 29408.</strong></li>
+      <li><strong>Law No. 28251</strong>, which added the sexual exploitation of minors in tourism to the Penal Code.</li>
+      <li><strong>Law No. 30963</strong>, which amended the Penal Code (articles 153-H, 153-I, 153-J and 179-A).</li>
+    </ul>
+    <p>These are serious crimes: penalties start at 15 to 20 years in prison and can reach life imprisonment with aggravating circumstances.</p>
+
+    <h2 id="commitments">What we commit to</h2>
+    <ol>
+      {commitments.map((commitment) => <li>{commitment}</li>)}
+    </ol>
+
+    <h2 id="travelers">Notice to our travelers</h2>
+    <p>
+      <strong>
+        The sexual exploitation of children and adolescents is a serious crime in Peru, punishable with up to life imprisonment.
+        We will report any case to the authorities.
+      </strong>
+      By booking with us, travelers agree to respect Peruvian law.
+    </p>
+
+    <h2 id="report">How to report a case</h2>
+    <p>If you see a situation that may put a child or adolescent at risk, do not intervene on your own: contact the authorities.</p>
+    <div class="mt-4 overflow-x-auto rounded-lg border border-border" role="region" aria-label="Where to report" tabindex="0">
+      <table class="w-full min-w-[34rem] border-collapse text-small">
+        <thead class="bg-surface-muted text-ink">
+          <tr>
+            <th scope="col" class="px-4 py-3 text-start font-semibold">Channel</th>
+            <th scope="col" class="px-4 py-3 text-start font-semibold">Who</th>
+            <th scope="col" class="px-4 py-3 text-start font-semibold">Use it for</th>
+          </tr>
+        </thead>
+        <tbody>
+          {channels.map(({ channel, who, use, href }) => (
+            <tr class="border-t border-border align-top">
+              <th scope="row" class="px-4 py-3 text-start font-semibold text-ink">{href ? <a href={href}>{channel}</a> : channel}</th>
+              <td class="px-4 py-3">{who}</td>
+              <td class="px-4 py-3">{use}</td>
+            </tr>
+          ))}
+          <tr class="border-t border-border align-top">
+            <th scope="row" class="px-4 py-3 text-start font-semibold text-ink">{company.brand}</th>
+            <td class="px-4 py-3">Our team</td>
+            <td class="px-4 py-3">
+              Tell your guide, email <a href={emailHref}>{siteEmail}</a>, or call our emergency line during your trip:
+              <a href={emergencyHref}>{company.emergencyPhone}</a>.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </LegalPage>
+</Layout>

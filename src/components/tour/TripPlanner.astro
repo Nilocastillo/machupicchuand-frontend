@@ -1,0 +1,329 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { control, ctaArrow, fieldError, label, primaryButton } from '@/lib/site/form-styles';
+import { getTourBySlug, getTourBooking } from '@/lib/tours/tours';
+import { hotelRooms, hotelStars } from '@/lib/hotels/hotel-categories';
+import { hotelSummary } from '@/lib/hotels/rate-hotels';
+import { links, whatsappHref, whatsappNumber } from '@/lib/site/site-config';
+import { tourPath } from '@/lib/site/routes';
+import {
+  lowestPrice, priceBreakdown, priceLabel, rateFromPrice, selectionLabel, toClientRates, type Room,
+} from '@/lib/booking/trip-planner';
+
+interface Props {
+  slug: string;
+}
+
+/**
+ * Full-width, step-by-step booking form at the end of the tour page (#enquiry).
+ * Rendered as a server island so prices are always current; the aside only links here (QuoteCard).
+ */
+const { slug } = Astro.props;
+Astro.response.headers.set('Cache-Control', 'no-store');
+const tour = await getTourBySlug(slug).catch(() => null);
+const booking = tour ? getTourBooking(tour) : null;
+const hotelBooking = booking?.mode === 'hotel' ? booking : undefined;
+const rates = hotelBooking?.rates ?? [];
+const initialTravelers = 1;
+const clientRates = toClientRates(rates);
+const basePrice = tour?.price ?? null;
+const initialRate = clientRates.find((rate) => rate.id === hotelBooking?.initialRate.id);
+const roomOptions = (Object.entries(hotelRooms) as [Room, string][]).map(([value, label]) => ({
+  value,
+  label,
+  sharing: `${value === 'single' ? 1 : value === 'double' ? 2 : 3} per room`,
+}));
+const roomName = (room: Room) => `${hotelRooms[room]} room`;
+const initialSelection = selectionLabel(initialRate, hotelBooking ? roomName(hotelBooking.initialRoom) : undefined);
+const headlinePrice = lowestPrice(clientRates, basePrice);
+const initialUnit = booking?.price ?? null;
+const money = (value: number | null) => tour ? priceLabel(value, tour.currency) : '';
+const hasStayStep = Boolean(hotelBooking);
+const steps = [
+  { id: 'when', label: 'Dates', title: 'When are you traveling?', description: 'Choose your departure date and how many people are coming.' },
+  ...(hasStayStep ? [{ id: 'stay', label: 'Hotel', title: 'Where will you stay?', description: 'Pick a hotel category and a room type. Prices are per person.' }] : []),
+  { id: 'contact', label: 'Details', title: 'How can we reach you?', description: 'Our Cusco team will confirm availability and the details of your trip.' },
+];
+const contactStep = steps[steps.length - 1];
+const rateHotels = new Map(rates.map((rate) => [rate.id, hotelSummary(rate.hotels)]));
+const rateStars = new Map(rates.map((rate) => [rate.id, hotelStars(rate.category)]));
+/** Step 1 shows the price before the hotel is chosen, so say what it assumes. */
+const previewSelection = (selection: string) => hasStayStep ? `Estimated with ${selection} · choose your hotel next` : selection;
+// Rendered as a server island (server:defer), so Astro.url is the island endpoint, not the tour page.
+// Rebuild the page URL the same way Layout.astro builds the canonical: tour route + Astro.site (SITE_URL).
+const tourUrl = new URL(tourPath(slug), Astro.site ?? Astro.url.origin).href;
+const whatsappMessage = tour
+  ? `Hi! I have a question about the tour "${tour.title}" before booking: ${tourUrl}`
+  : `Hi! I have a question about this tour before booking: ${tourUrl}`;
+const whatsappTourHref = `${whatsappHref}?text=${encodeURIComponent(whatsappMessage)}`;
+
+const choiceCard = 'grid min-h-16 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-border bg-paper px-4 py-3 transition-[border-color,background-color,box-shadow] hover:border-ink/45 has-checked:border-ink has-checked:bg-gold/10 has-checked:shadow-[inset_0_0_0_1px_var(--color-ink)] has-focus-visible:ring-4 has-focus-visible:ring-gold/45 motion-reduce:transition-none';
+const stepTitle = 'font-display text-h3 leading-tight font-medium';
+const stepDescription = 'mt-1 mb-6 text-body text-muted';
+const summaryRow = 'py-1.5';
+const editButton = 'min-h-12 rounded-sm px-1 text-small font-medium text-primary-dark underline underline-offset-3 hover:text-primary focus-visible:outline-offset-1';
+const stepperButton = 'grid min-h-12 w-12 place-items-center rounded-lg text-ink transition-colors hover:bg-gold/20 focus-visible:-outline-offset-2 aria-disabled:cursor-default aria-disabled:text-ink/35 aria-disabled:hover:bg-transparent';
+---
+
+{tour && booking ? (
+  <tour-booking class="block">
+    <section id="enquiry"
+      class="scroll-mt-[calc(var(--site-header-height)+16px)] rounded-2xl border border-border bg-surface-muted px-5 py-[clamp(2rem,5vw,3.5rem)] text-ink [--focus-color:var(--color-ink)] sm:px-8"
+      aria-labelledby="planner-title" data-step="when" data-slug={slug} data-currency={tour.currency}
+      data-rates={JSON.stringify(clientRates)} data-base-price={basePrice ?? undefined}>
+      <header class="mx-auto max-w-2xl text-center">
+        <p class="text-caption font-semibold tracking-[.15em] text-muted uppercase">Book this tour</p>
+        <h2 id="planner-title" class="mt-2 text-balance">Plan your trip</h2>
+        <p class="mt-3 text-body text-pretty text-muted">
+          {headlinePrice === null
+            ? <>Prices for this tour are on request.</>
+            : <>From <strong class="font-semibold text-ink tabular-nums">{money(headlinePrice)}</strong> per person · {tour.duration}.</>}
+          {' '}Tell us your dates and who's coming; we confirm availability before anything is booked.
+        </p>
+      </header>
+
+      <ol class:list={['mx-auto mt-8 grid max-w-2xl', steps.length === 3 ? 'grid-cols-3' : 'grid-cols-2']} aria-label="Booking steps">
+        {steps.map(({ id, label: stepName }, index) => (
+          <li class:list={[
+            'group/step relative isolate grid justify-items-center gap-2 text-center text-small font-medium text-muted data-[state=current]:text-ink data-[state=done]:text-ink',
+            // Line back to the previous step, drawn behind the circles; it turns gold once this step is reached.
+            index > 0 && 'before:absolute before:top-4 before:right-1/2 before:-z-1 before:h-px before:w-full before:bg-ink/25 data-[state=current]:before:bg-gold-dark data-[state=done]:before:bg-gold-dark',
+          ]} data-planner-step={id} data-state={index === 0 ? 'current' : 'todo'} aria-current={index === 0 ? 'step' : undefined}>
+            <span class="grid size-8 place-items-center rounded-full border border-ink/35 bg-surface-muted text-small group-data-[state=current]/step:border-ink group-data-[state=current]/step:bg-ink group-data-[state=current]/step:text-paper group-data-[state=done]/step:border-gold group-data-[state=done]/step:bg-gold group-data-[state=done]/step:text-ink-deep">
+              <span class="group-data-[state=done]/step:hidden">{index + 1}</span>
+              <Icon name="check" size={15} class="hidden group-data-[state=done]/step:block" />
+            </span>
+            {stepName}
+          </li>
+        ))}
+      </ol>
+      <p id="planner-step" class="sr-only" aria-live="polite">Step 1 of {steps.length}: {steps[0].title}</p>
+
+      {/* novalidate: each step validates only its own fields, so hidden steps never block "Continue". */}
+      <form id="trip-planner" method="post" novalidate aria-labelledby="planner-title" class="mx-auto mt-8 scroll-mt-[calc(var(--site-header-height)+16px)] max-w-2xl rounded-xl border border-border bg-paper p-5 sm:p-8">
+        <p class="mb-6 text-caption text-muted">Fields marked <span class="text-danger-dark" aria-hidden="true">*</span> are required.</p>
+        <fieldset id="planner-when" data-step-panel="when" class="min-w-0" aria-describedby="planner-when-description">
+          <legend class={stepTitle}>{steps[0].title}</legend>
+          <p id="planner-when-description" class={stepDescription}>{steps[0].description}</p>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div class="min-w-0">
+              <label class={label} for="planner-travelers">Travelers <span class="text-danger-dark" aria-hidden="true">*</span></label>
+              <div class="grid grid-cols-[3rem_minmax(0,1fr)_3rem] rounded-lg border border-ink/60 bg-paper transition-[border-color,box-shadow] hover:border-ink/80 focus-within:border-ink focus-within:ring-4 focus-within:ring-gold/45 has-[[aria-invalid=true]]:border-danger-dark has-[[aria-invalid=true]]:bg-danger-tint">
+                <button class={stepperButton} type="button" data-traveler-step="down" aria-label="Remove one traveler" aria-controls="planner-travelers" aria-disabled={initialTravelers === 1 ? 'true' : 'false'}>
+                  <Icon name="minus" size={16} />
+                </button>
+                <input class="min-w-0 appearance-none rounded-sm bg-transparent px-0 text-center text-control font-medium text-ink tabular-nums focus-visible:outline-hidden [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  id="planner-travelers" name="travelers" type="number" min="1" max="100" step="1" value={initialTravelers} inputmode="numeric" enterkeyhint="next" required
+                  data-error="planner-travelers-error" />
+                <button class={stepperButton} type="button" data-traveler-step="up" aria-label="Add one traveler" aria-controls="planner-travelers" aria-disabled="false">
+                  <Icon name="plus" size={16} />
+                </button>
+              </div>
+              <p id="planner-travelers-error" class={fieldError} data-field-error="travelers" hidden></p>
+            </div>
+            <div class="min-w-0">
+              <label class={label} for="planner-departure">Departure date <span class="text-danger-dark" aria-hidden="true">*</span></label>
+              <input class:list={[control, 'cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer']} id="planner-departure" name="departure" type="date" enterkeyhint="next" required data-error="planner-departure-error" />
+              <p id="planner-departure-error" class={fieldError} data-field-error="departure" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+
+        {hotelBooking && (
+          <fieldset id="planner-stay" data-step-panel="stay" class="min-w-0" aria-describedby="planner-stay-description" hidden>
+            <legend class={stepTitle}>{steps[1].title}</legend>
+            <p id="planner-stay-description" class={stepDescription}>{steps[1].description}</p>
+            <div id="planner-accommodation-fields" class="grid min-w-0 gap-6">
+              <fieldset class="min-w-0" data-error="planner-rate-error">
+                <legend class={label}>Hotel category <span class="text-danger-dark" aria-hidden="true">*</span></legend>
+                <div class="grid gap-2.5 sm:grid-cols-2">
+                  {clientRates.map((rate) => {
+                    const stars = rateStars.get(rate.id);
+                    const from = rateFromPrice(rate, basePrice);
+                    const hotels = rateHotels.get(rate.id);
+                    return (
+                      <label class={choiceCard}>
+                        <input type="radio" name="rateId" value={rate.id} checked={rate.id === initialRate?.id} required class="size-4 shrink-0 accent-(--color-ink)" />
+                        <span class="grid min-w-0 gap-0.5">
+                          <span class="text-small leading-snug font-medium wrap-anywhere">{rate.label}</span>
+                          {stars && (
+                            <span class="flex gap-px text-gold-dark" aria-hidden="true">
+                              {Array.from({ length: stars }, () => <Icon name="star" size={11} />)}
+                            </span>
+                          )}
+                          {hotels && <span class="line-clamp-2 text-caption leading-snug text-muted">{hotels}</span>}
+                        </span>
+                        <span class="self-start text-end text-caption leading-tight text-muted">
+                          {from === null ? 'On request' : <>from<span class="block text-small font-semibold text-ink tabular-nums">{money(from)}</span></>}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <p id="planner-rate-error" class={fieldError} data-field-error="rateId" hidden></p>
+              </fieldset>
+              <fieldset id="planner-room-field" class="min-w-0" data-error="planner-room-error">
+                <legend class={label}>Room type <span class="text-danger-dark" aria-hidden="true">*</span> <span class="font-normal text-muted">· price per person</span></legend>
+                <div class="grid grid-cols-3 gap-1 rounded-lg bg-surface-muted p-1">
+                  {roomOptions.map(({ value, label: roomLabel, sharing }) => {
+                    const roomPrice = initialRate && !initialRate.noHotel ? initialRate[`${value}Price`] : null;
+                    return (
+                      <label class="grid min-h-18 cursor-pointer place-content-center gap-0.5 rounded-md px-1 py-2 text-center text-ink transition-colors hover:bg-paper has-checked:bg-paper has-checked:shadow-sm has-checked:ring-1 has-checked:ring-ink has-focus-visible:ring-4 has-focus-visible:ring-gold/45 motion-reduce:transition-none">
+                        <input type="radio" name="room" value={value} data-label={roomName(value)} checked={value === hotelBooking.initialRoom} required class="sr-only" />
+                        <span class="text-small font-medium">{roomLabel}</span>
+                        <span class="text-caption leading-tight text-muted">{sharing}</span>
+                        <span class="text-small font-semibold tabular-nums" data-room-price={value}>{roomPrice === null ? 'On request' : money(roomPrice)}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <p id="planner-room-error" class={fieldError} data-field-error="room" hidden></p>
+              </fieldset>
+            </div>
+          </fieldset>
+        )}
+
+        <fieldset id="planner-contact" data-step-panel="contact" class="min-w-0" aria-describedby="planner-contact-description" hidden>
+          <legend class={stepTitle}>{contactStep.title}</legend>
+          <p id="planner-contact-description" class={stepDescription}>{contactStep.description}</p>
+          <div class="mb-6 min-w-0 rounded-lg border border-border bg-surface-muted px-4 py-3">
+            <p class="text-caption font-semibold tracking-[.12em] text-muted uppercase">Your trip</p>
+            <dl class="mt-1 divide-y divide-border text-small">
+              {hasStayStep && (
+                <div class={summaryRow}>
+                  <dt class="sr-only">Hotel</dt>
+                  <dd class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3">
+                    <span class="flex min-w-0 items-center gap-2"><Icon name="bed" size={14} class="shrink-0 text-gold-dark" /><span id="summary-selection" class="wrap-anywhere"></span></span>
+                    <button type="button" class={editButton} data-edit-step="stay">Edit<span class="sr-only"> hotel</span></button>
+                  </dd>
+                </div>
+              )}
+              <div class={summaryRow}>
+                <dt class="sr-only">Departure date</dt>
+                <dd class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3">
+                  <span class="flex min-w-0 items-center gap-2"><Icon name="calendar" size={14} class="shrink-0 text-gold-dark" /><span id="summary-departure"></span></span>
+                  <button type="button" class={editButton} data-edit-step="when">Edit<span class="sr-only"> departure date</span></button>
+                </dd>
+              </div>
+              <div class={summaryRow}>
+                <dt class="sr-only">Travelers</dt>
+                <dd class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3">
+                  <span class="flex min-w-0 items-center gap-2"><Icon name="people" size={14} class="shrink-0 text-gold-dark" /><span id="summary-travelers"></span></span>
+                  <button type="button" class={editButton} data-edit-step="when">Edit<span class="sr-only"> travelers</span></button>
+                </dd>
+              </div>
+            </dl>
+            <div class="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 border-t border-border pt-2.5">
+              <span class="text-small text-muted" id="summary-total-label">Estimated total</span>
+              <strong class="font-display text-h4 leading-tight font-medium wrap-anywhere tabular-nums" id="summary-price"></strong>
+            </div>
+            <p id="summary-unit" class="mt-0.5 text-caption text-muted" hidden></p>
+            <p id="summary-price-note" class="mt-1 text-caption text-muted" hidden>Tour price only: hotel rate on request.</p>
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div class="min-w-0">
+              <label class={label} for="planner-name">Full name <span class="text-danger-dark" aria-hidden="true">*</span></label>
+              <input class={control} id="planner-name" name="name" type="text" autocomplete="name" maxlength="120" enterkeyhint="next" required data-error="planner-name-error" />
+              <p id="planner-name-error" class={fieldError} data-field-error="name" hidden></p>
+            </div>
+            <div class="min-w-0">
+              <label class={label} for="planner-email">Email <span class="text-danger-dark" aria-hidden="true">*</span></label>
+              <input class={control} id="planner-email" name="email" type="email" autocomplete="email" maxlength="254" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required data-error="planner-email-error" />
+              <p id="planner-email-error" class={fieldError} data-field-error="email" hidden></p>
+            </div>
+            <div class="min-w-0 sm:col-span-2">
+              <label class={label} for="planner-phone">WhatsApp number <span class="font-normal text-muted">(optional)</span></label>
+              <input class={control} id="planner-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" enterkeyhint="next" placeholder="+55 11 91234 5678" aria-describedby="planner-phone-hint" />
+              <p id="planner-phone-hint" class="mt-1.5 text-caption text-muted">Include your country code. We often reply faster on WhatsApp.</p>
+            </div>
+            <div class="min-w-0 sm:col-span-2">
+              <label class={label} for="planner-message">Message <span class="font-normal text-muted">(optional)</span></label>
+              <textarea class:list={[control, 'block resize-y']} id="planner-message" name="message" rows="3" maxlength="2000"></textarea>
+            </div>
+          </div>
+          <div class="sr-only" aria-hidden="true">
+            <label for="planner-website">Website</label>
+            <input id="planner-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+        </fieldset>
+
+        <div id="planner-estimate" class="mt-6 min-w-0 rounded-lg bg-ink-deep px-5 py-4 text-paper" aria-live="polite" aria-atomic="true">
+          <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <div class="min-w-0">
+              <p id="planner-selection" class="text-caption text-paper/75 wrap-anywhere" hidden={!hotelBooking}>{previewSelection(initialSelection)}</p>
+              <p id="planner-breakdown" class="mt-0.5 text-small text-paper/90 tabular-nums">{priceBreakdown(initialUnit, initialTravelers, tour.currency)}</p>
+            </div>
+            <div id="planner-total-row" class="text-end" hidden={initialUnit === null}>
+              <span class="block text-caption text-paper/75" id="planner-total-label">Estimated total</span>
+              <strong id="planner-total" class="font-display text-h3 leading-none font-medium wrap-anywhere text-gold tabular-nums">
+                {initialUnit !== null && money(initialUnit * initialTravelers)}
+              </strong>
+            </div>
+          </div>
+          <p class="mt-2 text-caption text-paper/75" id="planner-price-note" hidden>Tour price only: this hotel's rate for that room is on request.</p>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button id="planner-back" type="button" hidden
+            class="flex min-h-13 items-center gap-1.5 rounded-lg border border-border px-5 text-small font-medium text-ink transition-colors hover:bg-surface-muted focus-visible:outline-offset-3 motion-reduce:transition-none">
+            <Icon name="arrow" size={16} class="shrink-0 rotate-180" />Back
+          </button>
+          <button id="planner-send" class:list={[primaryButton, 'ms-auto grow sm:min-w-56 sm:grow-0']} type="submit"><span id="planner-send-label">Continue</span><Icon name="arrow" size={18} class={ctaArrow} /></button>
+        </div>
+        <ul class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 text-caption text-muted sm:justify-end" role="list">
+          <li class="flex items-center gap-1.5"><Icon name="shield" size={14} class="shrink-0 text-gold-dark" />No payment now</li>
+          <li class="flex items-center gap-1.5"><Icon name="star" size={14} class="shrink-0 text-gold-dark" />Rated Excellent by Tripadvisor</li>
+        </ul>
+        <p id="planner-error" class="mt-4 rounded-lg border border-danger bg-danger-tint px-3.5 py-3 text-body leading-[1.6] text-danger-dark" role="alert" tabindex="-1" hidden></p>
+        <p id="planner-field-announcer" class="sr-only" aria-live="polite"></p>
+        <p id="planner-status" class="mt-2 text-caption text-primary-dark empty:hidden" role="status" aria-live="polite"></p>
+      </form>
+
+      <div id="planner-success" class="mx-auto mt-8 max-w-2xl rounded-xl border border-border bg-paper p-6 sm:p-8" hidden>
+        <span class="mb-3 flex size-11 items-center justify-center rounded-full bg-gold/35 text-ink ring-4 ring-gold/15"><Icon name="check" size={22} /></span>
+        <h3 class="mb-2 font-display text-h3 leading-tight font-medium" id="planner-success-title" tabindex="-1">Request sent</h3>
+        <p class="text-body leading-[1.6] text-muted">Thank you! Your trip isn't booked yet: here is what happens next.</p>
+        <p id="planner-reference" class="mt-3 rounded-md bg-surface-muted px-3 py-2 text-small font-medium leading-[1.6] wrap-anywhere text-primary-dark tabular-nums" hidden></p>
+        <ol class="mt-4 grid gap-3 text-small" role="list">
+          {[
+            'Our Cusco team checks availability for your date and hotels.',
+            'We reply by email, or on WhatsApp if you shared your number, to confirm the details.',
+            'Nothing is charged until you confirm the final itinerary with us.',
+          ].map((text, index) => (
+            <li class="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
+              <span class="grid size-6 place-items-center rounded-full bg-gold/35 text-caption font-semibold" aria-hidden="true">{index + 1}</span>
+              <span class="text-muted">{text}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <p class="mx-auto mt-6 max-w-2xl text-center text-small text-muted">
+        Questions before booking?
+        <a class="font-medium text-ink underline underline-offset-3 hover:text-primary-dark" href={whatsappTourHref} target="_blank" rel="noopener">
+          Message us on WhatsApp {whatsappNumber}<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </p>
+    </section>
+
+    <div class="fixed inset-x-0 bottom-0 z-15 hidden items-center justify-between gap-4 border-t border-border bg-paper px-5 pt-3.25 pb-[calc(13px+env(safe-area-inset-bottom))] leading-[1.4] shadow-[0_-8px_24px_-12px_color-mix(in_oklch,var(--color-ink-deep)_35%,transparent)] header-compact:flex" data-booking-bar>
+      <div class="grid min-w-0 gap-px">
+        <span class="text-caption text-muted" data-booking-selection>{initialUnit === null ? initialSelection : 'Estimated total'}</span>
+        <strong class="font-display text-h3 font-medium wrap-anywhere tabular-nums" data-booking-price>
+          {initialUnit === null ? 'On request' : money(initialUnit * initialTravelers)}
+        </strong>
+      </div>
+      <a class="flex min-h-12 shrink-0 items-center gap-2.5 rounded-lg bg-gold px-5 py-2.5 text-control font-medium text-ink-deep transition-colors hover:bg-gold-dark focus-visible:outline-offset-3 motion-reduce:transition-none" href="#enquiry" data-open-planner>Plan my trip <Icon name="arrow" size={16} /></a>
+    </div>
+  </tour-booking>
+) : (
+  <section id="enquiry" class="rounded-2xl border border-border bg-surface-muted px-5 py-10 text-center sm:px-8">
+    <h2 class="text-balance">Plan your trip</h2>
+    <p class="mt-3 text-body text-muted" role="status">Current prices are temporarily unavailable.</p>
+    <a href={links.contact.href} class="mt-3 inline-block text-small font-medium text-primary-dark underline underline-offset-3">Contact us to book</a>
+  </section>
+)}
+
+<script>
+  import '@/scripts/tour-booking';
+</script>

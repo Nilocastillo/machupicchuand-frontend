@@ -1,0 +1,72 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { lowestPrice, priceLabel, toClientRates } from '@/lib/booking/trip-planner';
+import { advisorHours, whatsappHref, whatsappNumber } from '@/lib/site/site-config';
+import { formatTourDestinations, getTourBooking, type Tour } from '@/lib/tours/tours';
+
+interface Props {
+  tour: Tour;
+  /** Show the link to the "Hotels & prices" section. */
+  hasHotelRates?: boolean;
+}
+
+/**
+ * Short, always-sticky summary for the tour aside. It never holds the form itself: the booking steps live
+ * full width at the end of the page (#enquiry), so changing step never leaves the traveler looking at a gap.
+ * Prices come from the same build as the "Hotels & prices" table, so both always agree.
+ */
+const { tour, hasHotelRates = false } = Astro.props;
+const booking = getTourBooking(tour);
+const from = lowestPrice(toClientRates(booking.mode === 'hotel' ? booking.rates : []), tour.price);
+const destinations = formatTourDestinations(tour.destinations);
+---
+
+<div class="rounded-xl border border-border bg-paper p-5 shadow-[0_18px_40px_-28px_color-mix(in_oklch,var(--color-ink-deep)_45%,transparent)] sm:p-6">
+  <p class="flex items-center gap-2 text-caption font-semibold tracking-[.14em] text-muted uppercase">
+    <span class="h-px w-5 bg-gold-dark" aria-hidden="true"></span>Book this tour
+  </p>
+  <p class="mt-2 flex flex-wrap items-baseline gap-x-1.5">
+    {from === null ? (
+      <span class="font-display text-h3 leading-tight font-medium">Price on request</span>
+    ) : (
+      <>
+        <span class="text-small text-muted">From</span>
+        <span class="font-display text-h2 leading-none font-medium tabular-nums">{priceLabel(from, tour.currency)}</span>
+        <span class="text-small text-muted">per person</span>
+      </>
+    )}
+  </p>
+
+  <dl class="mt-4 grid gap-2 border-t border-border pt-4 text-small">
+    <div class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2">
+      <dt class="font-medium text-ink">Duration:</dt>
+      <dd class="text-muted">{tour.duration}</dd>
+    </div>
+    {destinations && (
+      <div class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2">
+        <dt class="font-medium text-ink">Destinations:</dt>
+        <dd class="text-muted">{destinations}</dd>
+      </div>
+    )}
+  </dl>
+
+  <a href="#enquiry" data-open-planner
+    class="group/cta mt-5 flex min-h-13 w-full items-center justify-center gap-2.5 rounded-lg bg-gold px-4 py-3 text-control font-semibold text-ink-deep shadow-[0_8px_20px_-12px_var(--color-gold-dark)] transition-colors hover:bg-gold-dark focus-visible:outline-offset-3 motion-reduce:transition-none">
+    Plan my trip <Icon name="arrow" size={18} class="shrink-0 transition-transform group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />
+  </a>
+  <p class="mt-2.5 text-center text-caption text-muted">No payment now · Rated Excellent by Tripadvisor</p>
+
+  {hasHotelRates && (
+    <a href="#hotels" class="mt-4 flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border text-small font-medium text-ink hover:bg-surface-muted focus-visible:outline-offset-2">
+      Compare hotels &amp; prices
+    </a>
+  )}
+
+  <p class="mt-5 border-t border-border pt-4 text-center text-small text-muted">
+    Speak to a travel advisor on<br />
+    <a class="font-medium text-ink underline underline-offset-3 hover:text-primary-dark" href={whatsappHref} target="_blank" rel="noopener">
+      WhatsApp {whatsappNumber}<span class="sr-only"> (opens in a new tab)</span>
+    </a>
+    <span class="mt-0.5 block text-caption">{advisorHours}</span>
+  </p>
+</div>

@@ -1,0 +1,18 @@
+---
+interface Props {
+  steps: string[];
+}
+
+/** Numbered circles joined by a line; scripts/site-form.ts moves the current step (data-state). */
+const { steps } = Astro.props;
+---
+
+<ol class="relative grid before:absolute before:top-5 before:right-[calc(50%/var(--steps))] before:left-[calc(50%/var(--steps))] before:h-px before:bg-ink/40"
+  style={`--steps: ${steps.length}; grid-template-columns: repeat(${steps.length}, minmax(0, 1fr))`} role="list" aria-label="Form steps">
+  {steps.map((step, index) => (
+    <li class="group relative grid justify-items-center gap-2 text-center" data-step-indicator data-state={index === 0 ? 'current' : 'todo'} aria-current={index === 0 ? 'step' : undefined}>
+      <span class="flex size-10 items-center justify-center rounded-full border border-ink bg-paper text-small font-medium text-ink transition-colors group-data-[state=current]:border-ink-deep group-data-[state=current]:bg-ink-deep group-data-[state=current]:text-paper group-data-[state=done]:border-gold group-data-[state=done]:bg-gold motion-reduce:transition-none" aria-hidden="true">{index + 1}</span>
+      <span class="text-small text-ink">{step}</span>
+    </li>
+  ))}
+</ol>

@@ -1,0 +1,18 @@
+---
+import ContentFrame from '@/components/layout/ContentFrame.astro';
+import Layout from '@/layouts/Layout.astro';
+import { links } from '@/lib/site/site-config';
+import { withBrand } from '@/lib/site/seo';
+---
+
+<Layout title={withBrand('Page not found')} description="The page you are looking for does not exist or has moved." noindex>
+  <ContentFrame title="Page not found" eyebrow="Error 404">
+    <p class="max-w-[60ch] text-muted">The page you are looking for does not exist or has moved. These links can help you continue planning your trip.</p>
+    <ul class="mt-6 flex flex-wrap gap-6 [&_a]:underline [&_a]:underline-offset-4" role="list">
+      <li><a href="/">Home</a></li>
+      <li><a href={links.tours.href}>Explore tours</a></li>
+      <li><a href={links.destinations.href}>Destinations</a></li>
+      <li><a href={links.contact.href}>Contact us</a></li>
+    </ul>
+  </ContentFrame>
+</Layout>

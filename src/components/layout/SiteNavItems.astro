@@ -1,0 +1,54 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import type { NavItem } from '@/lib/site/site-content';
+import { links as site } from '@/lib/site/site-config';
+
+interface Props {
+  categories: NavItem[];
+  destinations: NavItem[];
+  variant: 'desktop' | 'mobile';
+}
+
+const { categories, destinations, variant } = Astro.props;
+const links: (NavItem & { children?: NavItem[]; browse?: string })[] = [
+  { ...site.tours, children: categories, browse: 'All tours' },
+  { ...site.destinations, children: destinations, browse: 'All destinations' },
+  site.hotels,
+  site.about,
+  site.testimonials,
+  site.blog,
+  site.contact,
+];
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+const current = (link: string) => currentPath === link.replace(/\/$/, '') ? 'page' : undefined;
+const desktop = variant === 'desktop';
+const navItem = [
+  'flex cursor-pointer items-center hover:text-(color:--header-accent)',
+  desktop
+    // 14px from 1100px up; below that the seven items would crowd the brand and search trigger.
+    ? 'min-h-11 gap-[5px] text-caption font-[550] leading-[1.65] tracking-[.12em] whitespace-nowrap uppercase min-[1100px]:text-small'
+    : 'min-h-14 justify-between gap-3 px-1 py-3 font-display text-h4 leading-tight font-normal',
+];
+const activeLink = 'underline-offset-4 aria-[current=page]:underline';
+const submenuLink = `flex items-center justify-between gap-[9px] rounded-sm px-3 py-2.5 leading-[1.4] hover:bg-(--color-surface-muted) hover:text-(color:--header-accent) ${desktop ? 'text-small' : 'min-h-11 text-body'} ${activeLink}`;
+---
+
+<ul class={desktop ? 'flex items-center gap-[clamp(12px,1.6vw,34px)]' : 'divide-y divide-border'}>
+  {links.map(({ label, href, children, browse }, index) => (
+    <li data-entrance-item={desktop ? true : undefined} style={desktop ? `--entrance-order: ${index + 1}` : undefined}>
+      {children ? (
+        <details class="group/nav relative" name={`navigation-${variant}`}>
+          <summary class:list={[...navItem, 'list-none [&::-webkit-details-marker]:hidden']}>
+            {label}<Icon name="down" size={13} class="group-open/nav:rotate-180" />
+          </summary>
+          <ul class={desktop
+            ? 'absolute top-full -left-[15px] max-h-[min(60dvh,440px)] min-w-[218px] overflow-auto rounded-lg border border-border bg-paper p-2 text-ink shadow-[0_16px_48px_var(--header-shadow-color)] [--header-accent:var(--header-gold-on-paper)]'
+            : 'pb-2 pl-3 text-muted'}>
+            <li><a class={submenuLink} href={href} aria-current={current(href)}>{browse}<Icon name="arrow" size={14} /></a></li>
+            {children.map((item) => <li><a class={submenuLink} href={item.href} aria-current={current(item.href)}>{item.label}</a></li>)}
+          </ul>
+        </details>
+      ) : <a class:list={[...navItem, activeLink]} href={href} aria-current={current(href)}>{label}</a>}
+    </li>
+  ))}
+</ul>

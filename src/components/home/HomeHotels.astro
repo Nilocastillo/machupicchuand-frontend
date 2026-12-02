@@ -1,0 +1,44 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { mediaSrcset } from '@/lib/cms/media';
+import { getHotelDestinations } from '@/lib/hotels/hotels';
+import { links, siteName } from '@/lib/site/site-config';
+
+/**
+ * Home section after the featured tours: one hotel photo beside a short text that leads to /hotels/.
+ * The photo is the cover of the highest-rated published hotel; without published hotels the section is not rendered.
+ */
+const destinations = await getHotelDestinations();
+const hotels = destinations.flatMap(({ hotels: list }) => list);
+const photo = hotels.filter((hotel) => hotel.coverImage).sort((first, second) => second.stars - first.stars)[0];
+const cover = photo?.coverImage;
+---
+
+{hotels.length > 0 && (
+  <section class="page-width pt-[clamp(56px,8vw,120px)]" aria-labelledby="home-hotels-title">
+    <div class:list={['grid bg-surface-muted', cover && 'md:grid-cols-2']}>
+      {cover && (
+        <div class="relative aspect-[4/3] md:aspect-auto md:min-h-[clamp(26rem,42vw,38rem)]">
+          <img src={cover.url} srcset={mediaSrcset(cover)} sizes="(max-width: 767px) 100vw, 50vw"
+            width={cover.width} height={cover.height} alt={cover.alternativeText?.trim() || photo.name}
+            loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />
+        </div>
+      )}
+      <div class="flex flex-col justify-center px-[clamp(1.5rem,6vw,6.5rem)] py-[clamp(2.5rem,6vw,5rem)]">
+        <p class="text-caption font-semibold tracking-[.15em] uppercase">Comfort that completes the journey</p>
+        <h2 id="home-hotels-title" class="mt-[clamp(12px,2vw,22px)] font-[number:var(--heading-weight,400)] text-balance">Hotels &amp; Accommodations</h2>
+        <p class="mt-[clamp(16px,2.4vw,28px)] max-w-[46ch] text-body font-[number:var(--description-weight,400)] leading-[1.7] text-muted">
+          We hand-pick hotels across Peru that offer comfort, style and attentive service, from charming boutique stays to luxury
+          retreats, so every night of your trip feels as good as the day.
+        </p>
+        <p class="mt-4 max-w-[46ch] text-body font-[number:var(--description-weight,400)] leading-[1.7] text-muted">
+          <strong class="font-semibold text-ink">{siteName}</strong> chooses each one for its location and service, and lets you pick the category that suits you.
+        </p>
+        <a class="mt-[clamp(24px,3.5vw,40px)] inline-flex min-h-11 w-fit items-center gap-2 border-b border-ink text-small font-semibold tracking-[.06em] uppercase transition-colors hover:border-primary-dark hover:text-primary-dark motion-reduce:transition-none"
+          href={links.hotels.href}>
+          Read more<span class="sr-only"> about our hotels</span><Icon name="arrow" size={16} class="-rotate-45" />
+        </a>
+      </div>
+    </div>
+  </section>
+)}

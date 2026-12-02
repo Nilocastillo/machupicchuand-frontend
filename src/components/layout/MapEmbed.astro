@@ -1,0 +1,58 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { links } from '@/lib/site/site-config';
+
+interface Props {
+  /** Google Maps embed URL. */
+  src: string;
+  /** Accessible name of the map, e.g. "Map of our office in Cusco". */
+  title: string;
+  /** Link to the place on Google Maps, for directions. */
+  directionsHref?: string;
+  class?: string;
+}
+
+/**
+ * Click-to-load Google Map: nothing from Google loads (and no Google cookies are set) until the visitor asks for the map,
+ * as promised in the cookie policy.
+ */
+const { src, title, directionsHref, class: className } = Astro.props;
+---
+
+<map-embed class:list={['relative block overflow-hidden rounded-xl bg-surface-muted text-ink', className ?? 'aspect-[4/3]']} data-src={src} data-title={title}>
+  <div class="absolute inset-0 grid place-content-center gap-3 p-6 text-center" data-map-placeholder>
+    <Icon name="pin" size={32} class="mx-auto text-gold-dark" />
+    <button type="button" class="mx-auto mt-2 flex min-h-12 items-center gap-2 rounded-lg bg-gold px-6 font-semibold text-ink-deep hover:bg-gold-dark focus-visible:outline-offset-3" data-map-load>
+      Show map
+    </button>
+    <p class="mx-auto max-w-sm text-caption text-muted">
+      Loading the map connects to Google Maps, which may set its own cookies. See our <a class="underline underline-offset-3 hover:text-ink" href={links.cookies.href}>cookie policy</a>.
+    </p>
+    {directionsHref && (
+      <a class="mx-auto text-small font-medium text-ink underline underline-offset-3 hover:text-primary-dark" href={directionsHref} target="_blank" rel="noopener">
+        Open in Google Maps<span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    )}
+  </div>
+</map-embed>
+
+<script>
+  class MapEmbedElement extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector<HTMLButtonElement>('[data-map-load]');
+      button?.addEventListener('click', () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = this.dataset.src!;
+        iframe.title = this.dataset.title!;
+        iframe.loading = 'lazy';
+        iframe.referrerPolicy = 'no-referrer-when-downgrade';
+        iframe.className = 'absolute inset-0 size-full border-0';
+        iframe.setAttribute('allowfullscreen', '');
+        this.querySelector('[data-map-placeholder]')?.remove();
+        this.append(iframe);
+        iframe.focus();
+      }, { once: true });
+    }
+  }
+  if (!customElements.get('map-embed')) customElements.define('map-embed', MapEmbedElement);
+</script>

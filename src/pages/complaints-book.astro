@@ -1,0 +1,52 @@
+---
+import ComplaintsForm from '@/components/forms/ComplaintsForm.astro';
+import ContentFrame from '@/components/layout/ContentFrame.astro';
+import Layout from '@/layouts/Layout.astro';
+import { responseDays } from '@/lib/forms/complaints';
+import { company } from '@/lib/site/site-config';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+
+const { heading, ...seo } = await getStaticPageSeo('complaints');
+const office = company.offices[0];
+const business = [
+  ['Company name', company.legalName],
+  ['Trade name', company.brand],
+  ['RUC', company.ruc],
+  ['Address', `${office.street}, ${office.city}, Peru`],
+];
+---
+
+<Layout {...seo}>
+  <ContentFrame title={heading} headingClass="mb-5 text-center">
+    <p class="text-center text-small font-semibold tracking-[.08em] text-ink uppercase"><span lang="es">Libro de Reclamaciones</span> virtual</p>
+    <div class="mx-auto mt-8 grid max-w-3xl gap-4 text-center text-body text-muted">
+      <p>Tell us about any problem with our services. We register every claim and complaint and answer it in writing.</p>
+      <p>After you send it, you will receive a copy and a tracking code by email. We answer within {responseDays} calendar days.</p>
+    </div>
+    <dl class="mx-auto mt-10 grid max-w-3xl gap-x-10 gap-y-6 border-y border-border py-7 text-center text-small sm:grid-cols-2">
+      {business.map(([term, value]) => (
+        <div>
+          <dt class="text-caption font-semibold tracking-[.12em] text-muted uppercase">{term}</dt>
+          <dd class="mt-1 text-body text-ink">{value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="mt-12">
+      <ComplaintsForm />
+    </div>
+
+    <section class="mx-auto mt-[clamp(4rem,9vw,7rem)] max-w-3xl border-t border-border pt-[clamp(3rem,6vw,4.5rem)] text-center text-body text-muted" aria-labelledby="notice-title">
+      <h2 id="notice-title" class="text-h3 text-ink">Good to know</h2>
+      <p class="mt-4">
+        A <strong class="font-semibold text-ink">claim</strong> (<span lang="es">reclamo</span>) is a disagreement with the services or
+        products you received. A <strong class="font-semibold text-ink">complaint</strong> (<span lang="es">queja</span>) is a
+        disagreement not related to them, such as how you were treated.
+      </p>
+      <p class="mt-3">
+        Filing a claim does not prevent you from using other dispute resolution channels, and it is not a prerequisite to file a
+        complaint with INDECOPI.
+      </p>
+    </section>
+  </ContentFrame>
+</Layout>

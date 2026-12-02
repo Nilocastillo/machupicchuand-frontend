@@ -1,0 +1,13 @@
+---
+import TourPage from '@/components/tour/TourPage.astro';
+import { getTours, getTourBySlug, type Tour } from '@/lib/tours/tours';
+
+interface Props { tour: Tour; }
+export async function getStaticPaths() {
+  return (await getTours()).map((tour) => ({ params: { slug: tour.slug }, props: { tour } }));
+}
+// A development refresh reads the current version of a known slug from Strapi.
+const tour = import.meta.env.DEV ? await getTourBySlug(Astro.params.slug!) : Astro.props.tour;
+if (!tour) return Astro.redirect('/404');
+---
+<TourPage tour={tour} />

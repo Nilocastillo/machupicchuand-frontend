@@ -1,0 +1,21 @@
+---
+import type { ItinerarySummaryItem } from '@/lib/tours/tours';
+import RichText from '@/components/ui/RichText.astro';
+
+interface Props { days: ItinerarySummaryItem[]; }
+const { days } = Astro.props;
+---
+
+<ol role="list" aria-label="Itinerary summary"
+  class="mt-8 grid grid-cols-[auto_0.75rem_minmax(0,1fr)] gap-x-3 [--summary-dot-center:calc(var(--text-h3)*0.625)] sm:mt-11 sm:gap-x-5">
+  {days.map(({ title, description }, index) => (
+    <li class="group/day col-span-full grid grid-cols-[4rem_0.75rem_minmax(0,1fr)] items-baseline gap-x-[inherit] supports-[grid-template-columns:subgrid]:grid-cols-subgrid">
+      <span class="font-display text-caption font-light whitespace-nowrap sm:text-small">Day {index + 1}</span>
+      <span aria-hidden="true" class="relative self-stretch before:absolute before:inset-x-0 before:top-(--summary-dot-center) before:bottom-[calc(-1*var(--summary-dot-center))] before:mx-auto before:w-px before:bg-gold-dark after:absolute after:inset-x-0 after:top-(--summary-dot-center) after:mx-auto after:size-2 after:-translate-y-1/2 after:rounded-full after:bg-gold-dark group-last/day:before:hidden sm:after:size-2.5"></span>
+      <div class="min-w-0 pb-6 group-last/day:pb-0 sm:pb-9">
+        <h3 class="font-display text-h3 leading-tight font-light">{title}</h3>
+        <RichText blocks={description} class="mt-2 text-ink [--rich-text-leading:1.65] sm:mt-3" />
+      </div>
+    </li>
+  ))}
+</ol>

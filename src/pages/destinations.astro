@@ -1,0 +1,15 @@
+---
+import ContentFrame from '@/components/layout/ContentFrame.astro';
+import DestinationCards from '@/components/catalog/DestinationCards.astro';
+import Layout from '@/layouts/Layout.astro';
+import { getEntryCards } from '@/lib/site/site-content';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+
+const [{ heading, ...seo }, cards] = await Promise.all([getStaticPageSeo('destinations'), getEntryCards('destinations')]);
+---
+
+<Layout {...seo}>
+  <ContentFrame title={heading} class="pb-[clamp(48px,8vw,104px)]" headingClass="mb-[clamp(24px,3.5vw,40px)]">
+    {cards.length > 0 ? <DestinationCards items={cards} /> : <p>No destinations are available yet.</p>}
+  </ContentFrame>
+</Layout>

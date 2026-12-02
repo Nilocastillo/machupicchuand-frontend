@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker name in Cloudflare (Workers & Pages). Change it before the first deploy if you prefer another one.
+  "name": "machupicchuperutours",
+  // The Astro adapter fills in `main` and the ASSETS binding (dist/client) when it builds.
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-23",
+  // node:crypto for the form endpoints; since 2025-04-01 it also fills process.env with vars and secrets,
+  // which src/lib/env.ts reads at runtime.
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "binding": "ASSETS" },
+  // Keep the variables set in the dashboard (Settings → Variables and Secrets) on every deploy.
+  // Secrets (RESEND_API_KEY, STRAPI_API_TOKEN) always survive deploys: set them with `wrangler secret put`.
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  // Runtime variables that are not secret. Fill them in here or in the dashboard (keep_vars keeps the latter).
+  // "vars": {
+  //   "STRAPI_URL": "https://cms.example.com",
+  //   "CONTACT_FROM_EMAIL": "Machu Picchu Peru Tours <bookings@example.com>",
+  //   "CONTACT_TO_EMAIL": "info@example.com",
+  //   "SITE_CONTACT_EMAIL": "info@example.com"
+  // },
+  // Uncomment after adding the domain to this Cloudflare account.
+  // "routes": [
+  //   { "pattern": "machupicchuand.com", "custom_domain": true },
+  //   { "pattern": "www.machupicchuand.com", "custom_domain": true }
+  // ]
+}

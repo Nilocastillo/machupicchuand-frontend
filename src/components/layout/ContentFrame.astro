@@ -1,0 +1,29 @@
+---
+import type { Media } from '@/lib/cms/media';
+import { breadcrumbList, jsonLd } from '@/lib/site/seo';
+
+interface Props {
+  title: string;
+  parent?: { href: string; label: string };
+  cover?: Media | null;
+  /** Short label above the heading (e.g. "Error 404"). */
+  eyebrow?: string;
+  class?: string;
+  headingClass?: string;
+}
+const { title, parent, cover, eyebrow, class: className, headingClass = 'mb-6' } = Astro.props;
+const breadcrumbs = parent && breadcrumbList([
+  { name: 'Home', path: '/' },
+  { name: parent.label, path: parent.href },
+  { name: title, path: Astro.url.pathname },
+], Astro.site);
+---
+
+<main id="main" class:list={['page-width min-h-[50vh] pt-[clamp(38px,7vw,90px)]', className]}>
+  {parent && <nav class="mb-4.5 flex flex-wrap gap-2 text-small leading-[1.65] text-muted" aria-label="Breadcrumb"><a class="underline-offset-3" href={parent.href}>{parent.label}</a><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav>}
+  {eyebrow && <p class="mb-2 text-caption font-semibold tracking-[.15em] text-muted uppercase">{eyebrow}</p>}
+  <h1 class:list={['text-balance', headingClass]}>{title}</h1>
+  {cover && <img class="mb-6.5 max-h-[515px] w-full object-cover" src={cover.url} width={cover.width} height={cover.height} alt={cover.alternativeText ?? ''} fetchpriority="high" />}
+  <slot />
+  {breadcrumbs && <script type="application/ld+json" set:html={jsonLd(breadcrumbs)} />}
+</main>

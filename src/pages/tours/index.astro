@@ -1,0 +1,15 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ContentFrame from '@/components/layout/ContentFrame.astro';
+import TourCatalog from '@/components/tour/TourCatalog.astro';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+import { getTourCards } from '@/lib/tours/tours';
+
+const [{ heading, ...seo }, tours] = await Promise.all([getStaticPageSeo('tours'), getTourCards()]);
+---
+
+<Layout {...seo}>
+  <ContentFrame title={heading}>
+    {tours.length > 0 ? <TourCatalog {tours} columns={3} matchFeaturedHeight /> : <p>No tours are available yet.</p>}
+  </ContentFrame>
+</Layout>

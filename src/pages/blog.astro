@@ -1,0 +1,15 @@
+---
+import CatalogCards from '@/components/catalog/CatalogCards.astro';
+import ContentFrame from '@/components/layout/ContentFrame.astro';
+import Layout from '@/layouts/Layout.astro';
+import { getEntryCards } from '@/lib/site/site-content';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+
+const [{ heading, ...seo }, cards] = await Promise.all([getStaticPageSeo('blog'), getEntryCards('blog')]);
+---
+
+<Layout {...seo}>
+  <ContentFrame title={heading}>
+    {cards.length > 0 ? <CatalogCards items={cards} /> : <p>No articles are available yet.</p>}
+  </ContentFrame>
+</Layout>

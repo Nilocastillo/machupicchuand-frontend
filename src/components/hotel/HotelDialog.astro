@@ -1,0 +1,100 @@
+---
+import HotelCarousel from '@/components/hotel/HotelCarousel.astro';
+import HotelStars from '@/components/hotel/HotelStars.astro';
+import Icon from '@/components/ui/Icon.astro';
+import RichText from '@/components/ui/RichText.astro';
+import { hasBlockContent } from '@/lib/cms/blocks';
+import { mediaSrcset } from '@/lib/cms/media';
+import type { Hotel } from '@/lib/hotels/hotels';
+
+interface Props { hotel: Hotel; id: string; location: string; }
+const { hotel, id, location } = Astro.props;
+const cover = hotel.coverImage;
+const photos = hotel.gallery.length ? hotel.gallery : cover ? [{ image: cover, alt: cover.alternativeText, caption: cover.caption }] : [];
+const hasDescription = hasBlockContent(hotel.description);
+const splitLayout = photos.length > 0 && hasDescription;
+---
+
+<dialog id={id} aria-labelledby={`${id}-title`} closedby="any"
+  class:list={[
+    'fixed inset-0 m-auto max-h-[82dvh] w-[calc(100%-2rem)] overscroll-contain overflow-hidden rounded-sm border border-border bg-paper text-ink shadow-2xl backdrop:overscroll-contain backdrop:overflow-hidden backdrop:bg-ink-deep/65 sm:max-h-[76dvh] sm:w-[calc(100%-4rem)] md:w-[84dvw] lg:max-h-[min(70dvh,38rem)]',
+    splitLayout ? 'max-w-[70rem] lg:h-[70dvh] lg:w-[78dvw] xl:w-[71dvw]' : photos.length ? 'max-w-[54rem]' : 'max-w-[42rem]',
+  ]}>
+  <form method="dialog" class="absolute end-2.5 top-2.5 z-10">
+    <button type="submit" autofocus aria-label="Close hotel details"
+      class="grid size-11 place-items-center rounded-full border border-border bg-paper text-ink transition-colors hover:bg-surface-muted focus-visible:outline-offset-2">
+      <Icon name="close" size={20} />
+    </button>
+  </form>
+
+  <div class:list={[
+    'max-h-[inherit] overflow-y-auto overscroll-contain',
+    splitLayout && 'lg:grid lg:h-full lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]',
+  ]}>
+    {photos.length > 0 && (
+      <div class="min-w-0 bg-ink-deep">
+        <HotelCarousel label={`${hotel.name} photo gallery`} layout="photos" multiple={photos.length > 1}
+          class={splitLayout ? 'lg:h-full lg:[&>ul]:h-full' : undefined}>
+          {photos.map(({ image, alt, caption }, index) => (
+            <li class="min-w-0 snap-start">
+              <figure class:list={[
+                'relative isolate grid aspect-8/5 max-h-[min(44dvh,30rem)] items-end overflow-hidden text-paper',
+                splitLayout && 'lg:aspect-auto lg:h-full lg:max-h-none',
+              ]}>
+                <img src={image.url} srcset={mediaSrcset(image)}
+                  sizes={splitLayout ? '(min-width: 1280px) min(44vw, 680px), (min-width: 1024px) 44vw, (min-width: 768px) 84vw, (min-width: 640px) calc(100vw - 64px), calc(100vw - 32px)' : 'min(92vw, 864px)'}
+                  width={image.width} height={image.height} alt={alt?.trim() || image.alternativeText?.trim() || caption?.trim() || hotel.name}
+                  decoding="async" loading="lazy" class="absolute inset-0 -z-1 size-full object-cover" />
+                {caption?.trim() && (
+                  <figcaption class:list={[
+                    'bg-linear-to-t from-ink-deep/85 to-transparent px-4 pt-10 pb-3 text-small wrap-anywhere sm:px-6 sm:pb-4',
+                    photos.length > 1 && 'pe-20 sm:pe-22',
+                  ]}>{caption}</figcaption>
+                )}
+                {photos.length > 1 && (
+                  <span class="absolute end-3 bottom-3 rounded-full bg-ink-deep/85 px-2.5 py-1 text-caption tabular-nums sm:end-4 sm:bottom-4">
+                    <span aria-hidden="true">{index + 1} / {photos.length}</span>
+                    <span class="sr-only">Photo {index + 1} of {photos.length}</span>
+                  </span>
+                )}
+              </figure>
+            </li>
+          ))}
+        </HotelCarousel>
+      </div>
+    )}
+    <div class:list={['min-w-0', splitLayout && 'lg:flex lg:min-h-0 lg:flex-col']}>
+      <header class:list={[
+        'px-4 pb-4 text-center sm:px-6',
+        photos.length ? 'pt-5' : 'pt-14',
+        splitLayout && 'lg:pt-14',
+      ]}>
+        <h2 id={`${id}-title`} class="text-h3 leading-tight text-balance wrap-anywhere">{hotel.name}</h2>
+        <div class="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-small text-muted">
+          <p>{location}</p>
+          <HotelStars stars={hotel.stars} />
+        </div>
+      </header>
+      {hasDescription && (
+        <div role="region" aria-label="Hotel description" tabindex="0"
+          class:list={[
+            'min-w-0 px-4 pb-5 focus-visible:-outline-offset-2 sm:px-6 sm:pb-6',
+            splitLayout && 'lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:scrollbar-gutter-stable',
+          ]}>
+          <RichText blocks={hotel.description} class="text-muted [--rich-text-leading:1.68]" />
+        </div>
+      )}
+    </div>
+  </div>
+</dialog>
+
+<script>
+  if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    document.querySelectorAll<HTMLButtonElement>('[data-hotel-dialog]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const dialog = document.getElementById(button.getAttribute('commandfor') ?? '');
+        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      });
+    });
+  }
+</script>

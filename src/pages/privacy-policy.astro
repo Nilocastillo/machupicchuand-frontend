@@ -1,0 +1,149 @@
+---
+import LegalPage from '@/components/layout/LegalPage.astro';
+import Layout from '@/layouts/Layout.astro';
+import { company, emailHref, links, siteEmail, siteName } from '@/lib/site/site-config';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+
+const { heading, ...seo } = await getStaticPageSeo('privacy');
+const office = company.offices[0];
+const sections = [
+  { id: 'controller', label: 'Who is responsible' },
+  { id: 'data', label: 'Data we collect' },
+  { id: 'purposes', label: 'How we use it' },
+  { id: 'sharing', label: 'Who we share it with' },
+  { id: 'transfers', label: 'International transfers' },
+  { id: 'retention', label: 'How long we keep it' },
+  { id: 'security', label: 'Security' },
+  { id: 'rights', label: 'Your rights' },
+  { id: 'third-parties', label: 'Links to other websites' },
+  { id: 'changes', label: 'Changes to this policy' },
+];
+---
+
+<Layout {...seo}>
+  <LegalPage title={heading} updated="2026-12-02" {sections}>
+    <p>
+      This policy explains how we collect, use and protect the personal data you share with us through this website.
+      We process personal data in accordance with Peru's Personal Data Protection Law, <strong>Law No. 29733</strong>, and its regulations.
+    </p>
+
+    <h2 id="controller">Who is responsible for your data</h2>
+    <p>
+      The company responsible for your personal data is
+      <strong>{company.legalName}</strong> ("{company.brand}", "we", "us"), with offices at {office.street}, {office.city}, Peru.
+    </p>
+    <p>For any question about your data, write to <a href={emailHref}>{siteEmail}</a>.</p>
+
+    <h2 id="data">What personal data we collect</h2>
+    <h3>When you send a reservation request</h3>
+    <p>Our booking form asks for:</p>
+    <ul>
+      <li>your full name and email address;</li>
+      <li>optionally, your WhatsApp or phone number and a message;</li>
+      <li>your trip details: the tour, departure date, number of travelers and, when the tour includes hotels, the hotel category and room type.</li>
+    </ul>
+    <p>
+      When we confirm a booking, we will also ask for the details needed to provide the services, such as the full name and passport
+      number of each traveler, dietary needs, medical conditions or allergies relevant to the trip, and an emergency contact.
+    </p>
+    <h3>When you use the contact form</h3>
+    <p>
+      Our contact form asks for your first and last name, email address, phone number, the reason for your message and the message
+      itself. We use them only to answer you.
+    </p>
+
+    <h3>When you file a claim or complaint</h3>
+    <p>
+      Our <a href={links.complaints.href}>complaints book</a> asks for your full name, ID or passport number, phone number and email
+      address and, optionally, your address and country, together with the details of your claim. Peruvian consumer protection rules
+      require us to collect this information to register and answer your claim. We email you a copy of it.
+    </p>
+
+    <h3>Technical data</h3>
+    <ul>
+      <li>
+        <strong>IP address:</strong> when you send any of our forms, our server uses your IP address for a few minutes to limit repeated
+        submissions and prevent abuse. It is not stored in a database or linked to your request.
+      </li>
+      <li>
+        <strong>Trip choices in your browser:</strong> to avoid losing your selection if you reload the page, the booking form keeps your
+        trip choices (travelers, date, hotel and room) in your browser's session storage. They never include your name or contact
+        details, are not sent to us, and are deleted when you close the tab or send the request.
+        See our <a href={links.cookies.href}>cookie policy</a>.
+      </li>
+    </ul>
+
+    <h2 id="purposes">How we use your data</h2>
+    <ul>
+      <li>to answer your messages and questions;</li>
+      <li>to register, investigate and answer your claims and complaints, as Peruvian consumer protection law requires;</li>
+      <li>to answer your request, check availability and prepare your itinerary and quote;</li>
+      <li>to manage your booking and provide the services you buy, including reservations with hotels, trains, entrance tickets, guides and transport;</li>
+      <li>to contact you before and during your trip, including in an emergency;</li>
+      <li>to meet our legal, tax and accounting obligations;</li>
+      <li>occasionally, to send you information about our tours by email. You can unsubscribe at any time by replying to any of those emails.</li>
+    </ul>
+    <p>
+      We process your data with your consent, which you give freely when you send the form, and to take the steps you request before and
+      after signing a travel contract. We do not use your data for purposes other than those described here without asking you first.
+    </p>
+
+    <h2 id="sharing">Who we share your data with</h2>
+    <p><strong>We do not sell, rent or give away your personal data.</strong> We share only what is needed, with:</p>
+    <ul>
+      <li>
+        <strong>Our email provider</strong> (Resend), which delivers the forms you send to our team, and our replies and copies to you, on our behalf;
+      </li>
+      <li>
+        <strong>Service providers for your trip</strong>, such as hotels, train companies, guides, transport and the authorities that issue
+        entrance tickets and permits, only once you book and only the data each one needs;
+      </li>
+      <li><strong>Public authorities</strong>, when Peruvian law or a court order requires it.</li>
+    </ul>
+
+    <h2 id="transfers">International transfers</h2>
+    <p>
+      Some of the providers above, such as our email provider, may store or process data on servers outside Peru, including in the
+      United States. When this happens, we only work with providers that offer adequate safeguards for your data.
+    </p>
+
+    <h2 id="retention">How long we keep your data</h2>
+    <p>
+      We keep your data for as long as we need it to answer your request and provide your trip, and afterwards for the time required by
+      Peruvian tax, accounting and consumer protection rules. We keep claims and complaints for at least two years from the date they
+      are filed, as the complaints book regulation requires. When it is no longer needed, we delete or anonymise it.
+    </p>
+
+    <h2 id="security">Security</h2>
+    <p>
+      This website uses an encrypted connection (HTTPS). Reservation requests are validated on our server and sent only to our team.
+      We apply technical and organisational measures to protect your data against loss, misuse or unauthorised access.
+    </p>
+
+    <h2 id="rights">Your rights</h2>
+    <p>Under Law No. 29733 you can, at any time and free of charge:</p>
+    <ul>
+      <li><strong>access</strong> the personal data we hold about you;</li>
+      <li><strong>correct</strong> data that is inaccurate or incomplete;</li>
+      <li><strong>cancel</strong> (delete) your data when it is no longer needed;</li>
+      <li><strong>object</strong> to a use of your data you have not agreed to, and withdraw your consent.</li>
+    </ul>
+    <p>
+      To exercise these rights, email <a href={emailHref}>{siteEmail}</a> saying which right you want to exercise. We may ask you to confirm
+      your identity. If you are not satisfied with our answer, you can contact Peru's National Authority for Personal Data Protection
+      (Autoridad Nacional de Protección de Datos Personales).
+    </p>
+
+    <h2 id="third-parties">Links to other websites</h2>
+    <p>
+      This website links to other services, such as WhatsApp and Tripadvisor, and our contact page can show a Google Maps map if you ask for it. When you follow those links or load the map, their own privacy policies apply,
+      and we are not responsible for how they handle your data.
+    </p>
+
+    <h2 id="changes">Changes to this policy</h2>
+    <p>
+      We may update this policy when our services or the law change. The date at the top of this page shows the latest version; please
+      review it from time to time.
+    </p>
+  </LegalPage>
+</Layout>

@@ -1,0 +1,63 @@
+---
+interface Props {
+  label: string;
+  layout: 'cards' | 'photos' | 'thumbnails';
+  multiple: boolean;
+  class?: string;
+}
+const { label, layout, multiple, class: className } = Astro.props;
+---
+
+<div class:list={['relative min-w-0', className]}>
+  <ul class:list={[
+    'hotel-carousel grid snap-x snap-mandatory grid-flow-col overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth',
+    layout === 'cards' && 'hotel-cards gap-5 pb-2',
+    layout === 'photos' && 'auto-cols-[100%]',
+    layout === 'thumbnails' && 'hotel-thumbnails gap-1',
+    multiple && 'has-controls',
+  ]} aria-label={label} role="list" tabindex={multiple ? 0 : undefined}>
+    <slot />
+  </ul>
+</div>
+
+<style>
+  .hotel-cards { grid-auto-columns: min(100%, 23rem); }
+  .hotel-thumbnails { grid-auto-columns: calc((100% - var(--spacing)) / 2); }
+  @media (width >= 640px) {
+    .hotel-cards { grid-auto-columns: calc((100% - var(--spacing) * 5) / 2); }
+    .hotel-thumbnails { grid-auto-columns: calc((100% - var(--spacing) * 2) / 3); }
+  }
+  @media (width >= 1024px) {
+    .hotel-cards { grid-auto-columns: calc((100% - var(--spacing) * 10) / 3); }
+    .hotel-thumbnails { grid-auto-columns: calc((100% - var(--spacing) * 4) / 5); }
+  }
+  @supports selector(::scroll-button(right)) {
+    .has-controls { scrollbar-width: none; }
+    .has-controls::scroll-button(*) {
+      position: absolute;
+      inset-block-start: 50%;
+      z-index: 1;
+      translate: 0 -50%;
+      display: grid;
+      place-items: center;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      border: 1px solid var(--color-paper);
+      border-radius: 50%;
+      background: var(--color-danger-dark);
+      color: var(--color-paper);
+      cursor: pointer;
+    }
+    .has-controls::scroll-button(left) { content: "←" / "Previous"; inset-inline-start: 0.75rem; }
+    .has-controls::scroll-button(right) { content: "→" / "Next"; inset-inline-end: 0.75rem; }
+    .has-controls::scroll-button(*):disabled { visibility: hidden; }
+    .has-controls::scroll-button(*):hover {
+      background: color-mix(in oklch, var(--color-danger-dark) 88%, var(--color-ink-deep));
+    }
+    .has-controls::scroll-button(*):focus-visible {
+      outline: 2px solid var(--color-paper);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 6px var(--color-ink-deep);
+    }
+  }
+</style>

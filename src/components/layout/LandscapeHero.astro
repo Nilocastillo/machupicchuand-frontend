@@ -1,0 +1,170 @@
+---
+import { Image, getImage } from 'astro:assets';
+import landscape from '@/assets/machupichu-hero.avif';
+import cloud from '@/assets/clouds.avif';
+import tripadvisor from '@/assets/logos/tripadvisor-2026.svg';
+
+interface Props {
+  title: string;
+  description?: string;
+  showTripadvisor?: boolean;
+  /** Tour-cover veil, larger headline and the gentle entrance reveal (home page). */
+  cinematic?: boolean;
+}
+const { title, description, showTripadvisor = false, cinematic = false } = Astro.props;
+const hasActions = Astro.slots.has('actions');
+
+const [mobile, wide, cloudMask] = await Promise.all([
+  getImage({
+    src: landscape, width: 480, height: 792, widths: [480, 720, 1080],
+    fit: 'cover', position: 'centre', format: 'avif', quality: 55,
+  }),
+  getImage({
+    src: landscape, widths: [960, 1280, 1440, 1920], format: 'avif', quality: 60,
+  }),
+  getImage({ src: cloud, width: cloud.width, format: 'avif', quality: 40 }),
+]);
+---
+
+<section class:list={[
+  'landscape-hero relative isolate grid min-h-screen place-items-center overflow-hidden bg-ink-deep pt-[calc(var(--site-header-height)+52px)] text-center text-paper after:pointer-events-none after:absolute after:inset-0 supports-[height:100svh]:min-h-svh [@media(max-width:640px)]:pt-[calc(var(--site-header-height)+36px)]',
+  cinematic
+    ? 'landscape-cinematic after:-z-1 [--focus-color:var(--color-paper)]'
+    : 'landscape-gradients before:absolute before:inset-0 before:-z-3 after:-z-1',
+  showTripadvisor
+    ? 'grid-rows-[1fr_auto] gap-y-6 pb-[calc(clamp(30px,5vh,60px)+env(safe-area-inset-bottom))]'
+    : 'pb-26 [@media(max-width:640px)]:pb-[126px]',
+]} aria-labelledby="landscape-hero-title">
+  <picture class="absolute inset-0 -z-4" aria-hidden="true">
+    <source media="(max-width: 640px)" type="image/avif" srcset={mobile.srcSet.attribute} sizes="100vw" />
+    <source type="image/avif" srcset={wide.srcSet.attribute} sizes="100vw" />
+    <Image
+      src={landscape}
+      alt=""
+      width={1440}
+      widths={[640, 960, 1440]}
+      sizes="100vw"
+      format="webp"
+      quality={80}
+      priority
+      class="h-full w-full object-cover object-[53%_center] [@media(max-width:640px)]:object-center"
+    />
+  </picture>
+  <template data-hero-clouds>
+    <div class="pointer-events-none absolute inset-0 -z-2 overflow-hidden" style={`--cloud-mask: url('${cloudMask.src}'); --cloud-ratio: ${cloud.width} / ${cloud.height}`} aria-hidden="true">
+      <div class="absolute top-[6%] -left-(--cloud-step) grid grid-cols-[repeat(4,var(--cloud-step))] opacity-82 [--cloud-step:max(410px,55vw)] motion-safe:animate-[cross-valley_64s_-23s_linear_infinite] motion-reduce:translate-x-[calc(-.35*var(--cloud-step))] [@media(max-width:640px)]:top-[20%] [@media(max-width:640px)]:[--cloud-step:max(300px,83vw)]">
+        {Array.from({ length: 4 }, () => (
+          <span class="cloud-tile aspect-(--cloud-ratio) w-[calc(var(--cloud-step)*1.62)] bg-paper"></span>
+        ))}
+      </div>
+    </div>
+  </template>
+  <div class="page-width max-w-[1120px]">
+    {/* Not a heading: the page's h1 lives in the section below the hero. */}
+    <span id="landscape-hero-title" class:list={[
+      'block font-display leading-[1.13] text-balance',
+      cinematic
+        ? 'text-[clamp(2.25rem,1.2rem+4vw,4.75rem)] leading-[1.06] font-normal tracking-[-.02em]'
+        : 'text-hero font-[number:var(--heading-weight,400)]',
+    ]} data-hero-reveal={cinematic ? 'title' : undefined}>{title}</span>
+    {description && (
+      <p class:list={['mx-auto mt-5 max-w-[58ch] text-body font-[number:var(--description-weight,inherit)] leading-[1.65]', cinematic && 'text-pretty min-[641px]:text-control']}
+        data-hero-reveal={cinematic ? '' : undefined} style={cinematic ? '--reveal-order: 1' : undefined}>{description}</p>
+    )}
+    {hasActions && (
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-4" data-hero-reveal={cinematic ? '' : undefined} style={cinematic ? '--reveal-order: 2' : undefined}>
+        <slot name="actions" />
+      </div>
+    )}
+  </div>
+  {showTripadvisor && (
+    <figure class="grid justify-items-center gap-2.5 text-caption">
+      <Image src={tripadvisor} alt="" height={72} loading="eager" class="h-[clamp(56px,8svh,72px)] w-auto" />
+      <figcaption>Rated Excellent by Tripadvisor 2026</figcaption>
+    </figure>
+  )}
+</section>
+
+<script>
+  const markReady = () => document.documentElement.setAttribute('data-hero-ready', '');
+
+  for (const clouds of document.querySelectorAll<HTMLTemplateElement>('template[data-hero-clouds]')) {
+    const photo = clouds.closest('.landscape-hero')?.querySelector<HTMLImageElement>('picture img');
+    if (!photo) {
+      markReady();
+      continue;
+    }
+
+    const showClouds = async () => {
+      try {
+        await photo.decode();
+      } catch {
+        // Still let the header and copy in; the inline 1.2s timeout covers a decode that never settles.
+        markReady();
+        return;
+      }
+
+      // Same moment the clouds appear: the header entrance (SiteHeader) and hero copy reveal key off this.
+      markReady();
+      if (!clouds.isConnected) return;
+      photo.removeEventListener('load', showClouds);
+      clouds.replaceWith(clouds.content);
+    };
+
+    photo.addEventListener('load', showClouds);
+    if (photo.complete && photo.naturalWidth > 0) void showClouds();
+  }
+</script>
+
+<style>
+  .cloud-tile {
+    mask-image: var(--cloud-mask), radial-gradient(ellipse closest-side at center, var(--color-paper) 55%, transparent 100%);
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    mask-composite: intersect;
+  }
+  .landscape-gradients::before {
+    background: linear-gradient(180deg in oklch,
+      transparent 42%,
+      color-mix(in oklch, var(--color-ink-deep) 66%, transparent));
+  }
+  .landscape-gradients::after {
+    background:
+      var(--hero-header-shade),
+      radial-gradient(ellipse at 50% 51% in oklch,
+        color-mix(in oklch, var(--color-ink-deep) 38%, transparent),
+        transparent 67%);
+  }
+  /* Tour-cover veil plus a soft dark patch behind the copy. */
+  .landscape-cinematic::after {
+    background:
+      radial-gradient(ellipse min(70rem, 92vw) min(26rem, 46svh) at 50% 48% in oklch,
+        color-mix(in oklch, var(--color-ink-deep) 42%, transparent),
+        color-mix(in oklch, var(--color-ink-deep) 20%, transparent) 55%,
+        transparent 100%),
+      var(--cinematic-shade);
+  }
+  /*
+   * Gentle reveal after the photo decodes (html.js-hero-entrance comes from SiteHeader's inline script).
+   * The headline may be the LCP element, so it only shifts and never starts transparent.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js-hero-entrance) [data-hero-reveal] {
+      transition: opacity .7s ease-out, translate .9s cubic-bezier(.16, 1, .3, 1);
+      transition-delay: calc(260ms + var(--reveal-order, 0) * 120ms);
+    }
+    :global(html.js-hero-entrance:not([data-hero-ready])) [data-hero-reveal] {
+      opacity: 0;
+      translate: 0 12px;
+    }
+    :global(html.js-hero-entrance:not([data-hero-ready])) [data-hero-reveal='title'] {
+      opacity: 1;
+      translate: 0 10px;
+    }
+  }
+  /* Advancing one tile leaves the same overlapping clouds in view at both ends. */
+  @keyframes cross-valley {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-1 * var(--cloud-step))); }
+  }
+</style>

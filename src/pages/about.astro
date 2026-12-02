@@ -1,0 +1,108 @@
+---
+import CertificationLogos from '@/components/home/CertificationLogos.astro';
+import ContentFrame from '@/components/layout/ContentFrame.astro';
+import LandscapeHero from '@/components/layout/LandscapeHero.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Layout from '@/layouts/Layout.astro';
+import { company, links, siteName } from '@/lib/site/site-config';
+import { getStaticPageSeo } from '@/lib/site/static-page-seo';
+
+const { heading, ...seo } = await getStaticPageSeo('about');
+// Figures published by Machu Picchu Peru Tours on its own About page.
+const figures = [
+  { value: '10+', label: 'years of experience' },
+  { value: '5,000+', label: 'travelers hosted' },
+  { value: '50+', label: 'expert local guides' },
+  { value: '99%', label: 'positive reviews' },
+];
+const values = [
+  { icon: 'mountain', title: 'Passion', text: 'We love what we do, and we put that care into every tour we design.' },
+  { icon: 'shield', title: 'Trust', text: 'We build lasting relationships with travelers through honesty and transparency.' },
+  { icon: 'leaf', title: 'Sustainability', text: "We practise responsible tourism that protects Peru's cultural and natural heritage." },
+  { icon: 'star', title: 'Excellence', text: 'We look after every detail, from the first message to the last day of your trip.' },
+] as const;
+const section = 'mt-[clamp(3rem,7vw,5.5rem)]';
+const eyebrow = 'text-caption font-semibold tracking-[.15em] text-muted uppercase';
+---
+
+<Layout {...seo} overlayHeader>
+  <LandscapeHero title="About us" />
+  <ContentFrame title={heading} headingClass="mb-5 max-w-3xl">
+    <div class="grid gap-5 text-body text-muted lg:max-w-3xl">
+      <p class="text-h5 leading-relaxed text-ink">
+        {siteName} is a local travel agency and tour operator based in Cusco that has been sharing the best of
+        Peru for more than 10 years.
+      </p>
+      <p>
+        We design personalised tours to Machu Picchu and Peru's top destinations with high quality standards, combining adventure, culture
+        and nature so that every trip is memorable, safe and truly yours. Our team on the ground takes care of the details, from choosing the
+        right hotels to making time for the places you most want to see.
+      </p>
+    </div>
+
+    <section class={section} aria-labelledby="figures-title">
+      <h2 id="figures-title" class="sr-only">{company.brand} in figures</h2>
+      <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-4">
+        {figures.map(({ value, label }) => (
+          <div class="grid gap-1 bg-paper px-5 py-6 text-center">
+            <dt class="order-2 text-small text-muted">{label}</dt>
+            <dd class="order-1 font-display text-h2 leading-none font-medium text-ink tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class:list={[section, 'grid gap-5 md:grid-cols-2']} aria-label="Mission and vision">
+      <article class="rounded-xl bg-ink-deep p-[clamp(1.5rem,4vw,2.5rem)] text-paper">
+        <p class:list={[eyebrow, 'text-paper/75']}>Our mission</p>
+        <h2 class="mt-2 text-h3 text-paper">Inspiring through travel</h2>
+        <p class="mt-3 text-body text-paper/85">
+          To create personalised travel experiences with high-quality service and a focus on responsible tourism: trips that show the
+          authentic essence of Peruvian culture, inspire and educate travelers, and have a positive impact on local communities.
+        </p>
+      </article>
+      <article class="rounded-xl border border-border bg-surface-muted p-[clamp(1.5rem,4vw,2.5rem)]">
+        <p class={eyebrow}>Our vision</p>
+        <h2 class="mt-2 text-h3">A sustainable future for tourism</h2>
+        <p class="mt-3 text-body text-muted">
+          To lead tourism in Peru with experiences rooted in respect for its culture, heritage and landscapes, where travel becomes a way to
+          connect people with local communities.
+        </p>
+      </article>
+    </section>
+
+    <section class={section} aria-labelledby="values-title">
+      <p class={eyebrow}>What moves us</p>
+      <h2 id="values-title" class="mt-2">Our values</h2>
+      <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" role="list">
+        {values.map(({ icon, title, text }) => (
+          <li class="border-t border-border pt-5">
+            <Icon name={icon} size={24} class="text-gold-dark" />
+            <h3 class="mt-3 font-display text-h4 font-medium">{title}</h3>
+            <p class="mt-2 text-body text-muted">{text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class:list={[section, 'text-center']} aria-labelledby="credentials-title">
+      <p class={eyebrow}>Licensed and recognised</p>
+      <h2 id="credentials-title" class="mt-2">Certifications and travel partners</h2>
+      <p class="mx-auto mt-3 max-w-2xl text-body text-muted">
+        {company.brand} is an authorised tour operator registered with Peru's regional tourism authorities and a member of ASOTUR.
+      </p>
+      <CertificationLogos />
+    </section>
+
+    <section class:list={[section, 'rounded-2xl bg-surface-muted px-6 py-[clamp(2rem,5vw,3.5rem)] text-center']} aria-labelledby="next-title">
+      <h2 id="next-title" class="text-balance">Ready to plan your trip?</h2>
+      <p class="mx-auto mt-3 max-w-xl text-body text-muted">Choose a tour and tell us your dates, or write to our team in Cusco.</p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a class="flex min-h-12 items-center gap-2 rounded-lg bg-gold px-6 font-semibold text-ink-deep hover:bg-gold-dark" href={links.tours.href}>
+          Explore tours <Icon name="arrow" size={16} />
+        </a>
+        <a class="flex min-h-12 items-center rounded-lg border border-ink/60 px-6 font-medium text-ink hover:bg-paper" href={links.contact.href}>Contact us</a>
+      </div>
+    </section>
+  </ContentFrame>
+</Layout>

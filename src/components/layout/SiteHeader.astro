@@ -1,0 +1,241 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import SiteNavItems from '@/components/layout/SiteNavItems.astro';
+import TourSearch from '@/components/layout/TourSearch.astro';
+import { getNavigation } from '@/lib/site/site-content';
+import { advisorHours, links, siteName, whatsappHref, whatsappNumber } from '@/lib/site/site-config';
+
+interface Props { overlay?: boolean; entrance?: boolean; }
+const { overlay = false, entrance = false } = Astro.props;
+const [categories, destinations] = await getNavigation();
+const planTripHref = links.contact.href;
+const iconButton = 'grid size-11 cursor-pointer place-items-center rounded-full border border-current/35 hover:bg-(--header-secondary)/16';
+---
+
+{entrance && (
+  <script is:inline>
+    (() => {
+      // Runs before the header paints. Without JS (or with reduced motion) this class never lands and the header shows as usual.
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const root = document.documentElement;
+      root.classList.add('js-hero-entrance');
+      // Fallback: reveal even if the hero photo never decodes or the module script fails.
+      setTimeout(() => root.setAttribute('data-hero-ready', ''), 1200);
+    })();
+  </script>
+)}
+<header class:list={[
+  'site-header sticky top-0 z-30 h-(--site-header-height) border-b border-border bg-paper text-ink',
+  { 'overlay -mb-(--site-header-height)': overlay },
+]}>
+  <div class="page-width relative flex h-full items-center justify-between gap-1.5 max-[360px]:w-[calc(100%-28px)] min-[360px]:gap-2.75 min-[901px]:gap-[clamp(8px,0.9vw,32px)]">
+    <a class="brand flex min-w-0 items-center gap-1.5 before:block before:size-8 before:shrink-0 min-[360px]:gap-2 min-[360px]:before:size-11 min-[1000px]:before:size-12 min-[1280px]:gap-3 min-[1280px]:before:size-14"
+      href="/" aria-label={`${siteName}, home`}>
+      <span class="grid justify-items-center font-display font-semibold uppercase">
+        <span class="text-small leading-[1.1] tracking-[.06em] whitespace-nowrap max-[390px]:text-caption min-[901px]:max-[970px]:text-caption min-[1050px]:text-h6 xl:text-h4">Machu Picchu</span>
+        <span class="text-caption leading-none tracking-[.18em]">Peru Tours</span>
+      </span>
+    </a>
+    <TourSearch />
+    <div class="grid shrink-0 justify-items-end header-compact:hidden">
+      <div class="flex min-h-6 items-center gap-2 text-caption leading-[1.4] text-(color:--header-secondary)" data-entrance-item style="--entrance-order: 0">
+        <a class="group/whatsapp inline-flex items-center gap-1.5 whitespace-nowrap" href={whatsappHref}>
+          <Icon name="phone" size={14} class="text-(color:--header-accent)" />
+          <span class="sr-only">WhatsApp</span>
+          <span class="font-[650] text-(color:--header-accent) group-hover/whatsapp:underline group-hover/whatsapp:underline-offset-3">{whatsappNumber}</span>
+          <span aria-hidden="true">·</span>
+          <span class="underline decoration-current/48 underline-offset-3 group-hover/whatsapp:text-(color:--header-accent) group-hover/whatsapp:decoration-current">Speak to your travel advisor</span>
+        </a>
+        <span>{advisorHours}</span>
+      </div>
+      <nav aria-label="Main navigation">
+        <SiteNavItems {categories} {destinations} variant="desktop" />
+      </nav>
+    </div>
+    <div class="hidden shrink-0 items-center gap-1.5 min-[360px]:gap-2.75 header-compact:flex">
+      <a class={iconButton} href={whatsappHref} aria-label={`WhatsApp ${whatsappNumber}`}><Icon name="phone" size={21} /></a>
+      <button type="button" class={iconButton} aria-label="Open menu" aria-haspopup="dialog" aria-controls="mobile-menu"
+        commandfor="mobile-menu" command="show-modal" data-open-mobile-menu>
+        <Icon name="menu" size={23} />
+      </button>
+      <dialog id="mobile-menu" class="mobile-menu" aria-label="Menu" closedby="any">
+        <div class="flex h-full flex-col px-5 pt-[calc(14px+env(safe-area-inset-top))] pb-[calc(20px+env(safe-area-inset-bottom))]">
+          <div class="flex items-center justify-between gap-4 border-b border-border pb-3.5">
+            <span class="text-caption font-semibold tracking-[.15em] text-muted uppercase">Menu</span>
+            <button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full border border-ink/15 hover:bg-surface-muted"
+              aria-label="Close menu" commandfor="mobile-menu" command="close" data-close-mobile-menu autofocus>
+              <Icon name="close" size={22} />
+            </button>
+          </div>
+          <nav class="-mx-1 min-h-0 flex-1 overflow-auto overscroll-contain px-1 py-2" aria-label="Mobile navigation">
+            <SiteNavItems {categories} {destinations} variant="mobile" />
+          </nav>
+          <div class="grid gap-3 border-t border-border pt-5">
+            <a class="flex min-h-12 items-center justify-center gap-2 rounded-full bg-gold px-6 text-body font-medium text-ink-deep transition-colors hover:bg-gold-dark motion-reduce:transition-none" href={planTripHref}>
+              Plan my trip <Icon name="arrow" size={16} />
+            </a>
+            <a class="flex items-center gap-3 rounded-lg p-2 text-small leading-normal text-(color:--header-accent) hover:bg-surface-muted" href={whatsappHref}>
+              <span class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted"><Icon name="phone" size={18} /></span>
+              <span><strong>WhatsApp {whatsappNumber}</strong><small class="block text-caption text-muted">{advisorHours}</small></span>
+            </a>
+          </div>
+        </div>
+      </dialog>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (header) {
+    // Desktop dropdowns: close on Escape (focus back to the summary), outside click and focus leaving the menu.
+    const dropdowns = [...header.querySelectorAll<HTMLDetailsElement>('details[name="navigation-desktop"]')];
+    document.addEventListener('click', (event) => {
+      for (const menu of dropdowns) if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      for (const menu of dropdowns) {
+        if (!menu.open) continue;
+        const hadFocus = menu.contains(document.activeElement);
+        menu.open = false;
+        if (hadFocus) menu.querySelector('summary')?.focus();
+      }
+    });
+    for (const menu of dropdowns) {
+      menu.addEventListener('focusout', (event) => {
+        const next = event.relatedTarget as Node | null;
+        // A null target is a pointer click on a non-focusable spot; the outside-click handler covers that case.
+        if (next && !menu.contains(next)) menu.open = false;
+      });
+    }
+
+    // Mobile panel: <dialog> gives focus trapping, Escape and focus return. Patch older browsers without Invoker Commands or closedby.
+    const panel = header.querySelector<HTMLDialogElement>('#mobile-menu');
+    if (panel) {
+      if (!('command' in HTMLButtonElement.prototype)) {
+        header.querySelector('[data-open-mobile-menu]')?.addEventListener('click', () => panel.showModal());
+        panel.querySelector('[data-close-mobile-menu]')?.addEventListener('click', () => panel.close());
+      }
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        panel.addEventListener('click', (event) => { if (event.target === panel) panel.close(); });
+      }
+      matchMedia('(min-width: 901px)').addEventListener('change', (event) => { if (event.matches) panel.close(); });
+    }
+  }
+</script>
+
+<style>
+  .site-header {
+    --focus-color: currentColor;
+    --header-gray-on-paper: color-mix(in oklch, var(--color-muted) 75%, var(--color-paper));
+    /* 7.1:1 on paper, 6.1:1 on the 94% frosted bar over the dark hero. */
+    --header-gold-on-paper: color-mix(in oklch, var(--color-gold-dark) 61%, oklch(0% 0 none));
+    --header-secondary: var(--header-gray-on-paper);
+    --header-accent: var(--header-gold-on-paper);
+    --header-logo-color: var(--color-danger);
+    --header-shadow-color: color-mix(in oklch, var(--color-ink) 18%, transparent);
+  }
+  .brand::before {
+    background: var(--header-logo-color);
+    mask: url('/logo.svg') center / contain no-repeat;
+  }
+
+  /*
+   * One scroll animation drives both the text theme and the frost, so they cannot drift apart:
+   * light text over a faint veil until ~39px, then ink text and a near-solid paper bar in the same pixel.
+   */
+  @supports (animation-timeline: scroll(root)) and (animation-range: 0px 1px) {
+    .overlay {
+      --header-scroll-timeline: scroll(root);
+      animation: header-solidify 1s linear both;
+      /* Keep the minifier from folding the timeline into the animation shorthand. */
+      animation-timeline: var(--header-scroll-timeline);
+      animation-range: 0px 40px;
+    }
+  }
+  @keyframes header-solidify {
+    0% {
+      --header-secondary: var(--color-border);
+      --header-accent: var(--color-gold);
+      --header-logo-color: var(--color-paper);
+      color: var(--color-paper);
+      background-color: transparent;
+      border-color: transparent;
+      backdrop-filter: blur(0px);
+    }
+    97% {
+      --header-secondary: var(--color-border);
+      --header-accent: var(--color-gold);
+      --header-logo-color: var(--color-paper);
+      color: var(--color-paper);
+      background-color: color-mix(in oklch, var(--color-paper) 16%, transparent);
+      border-color: transparent;
+      backdrop-filter: blur(8px);
+    }
+    100% {
+      --header-secondary: var(--color-muted);
+      --header-accent: var(--header-gold-on-paper);
+      --header-logo-color: var(--color-danger);
+      color: var(--color-ink);
+      background-color: color-mix(in oklch, var(--color-paper) 94%, transparent);
+      border-color: var(--color-border);
+      backdrop-filter: blur(16px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .overlay { animation: none; }
+  }
+
+  /* Home-only entrance: html.js-hero-entrance is set by the inline script above, data-hero-ready by LandscapeHero. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js-hero-entrance) .site-header {
+      transition: opacity .6s cubic-bezier(.22, .61, .36, 1), translate .8s cubic-bezier(.16, 1, .3, 1);
+    }
+    :global(html.js-hero-entrance) .site-header :global([data-entrance-item]) {
+      transition: opacity .5s ease-out, translate .6s cubic-bezier(.16, 1, .3, 1);
+      transition-delay: calc(120ms + var(--entrance-order, 0) * 50ms);
+    }
+    :global(html.js-hero-entrance:not([data-hero-ready])) .site-header {
+      opacity: 0;
+      translate: 0 -14px;
+    }
+    :global(html.js-hero-entrance:not([data-hero-ready])) .site-header :global([data-entrance-item]) {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+
+  /* Full-height side panel. */
+  .mobile-menu {
+    --header-accent: var(--header-gold-on-paper);
+    inset-block: 0;
+    margin: 0 0 0 auto;
+    width: min(88vw, 400px);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--color-border);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: -16px 0 48px var(--header-shadow-color);
+  }
+  .mobile-menu::backdrop {
+    background: color-mix(in oklch, var(--color-ink-deep) 55%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu,
+    .mobile-menu::backdrop {
+      transition: translate .35s cubic-bezier(.16, 1, .3, 1), opacity .25s ease, overlay .35s allow-discrete, display .35s allow-discrete;
+    }
+    .mobile-menu:not([open]) { translate: 100% 0; }
+    .mobile-menu:not([open])::backdrop { opacity: 0; }
+    @starting-style {
+      .mobile-menu[open] { translate: 100% 0; }
+      .mobile-menu[open]::backdrop { opacity: 0; }
+    }
+  }
+  :global(html:has(#mobile-menu[open])) { overflow: hidden; }
+</style>

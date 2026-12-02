@@ -1,0 +1,13 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props { stars: number; }
+const { stars } = Astro.props;
+---
+
+{Number.isInteger(stars) && stars >= 1 && stars <= 5 && (
+  <span class="relative inline-flex justify-center gap-0.5 text-gold-dark">
+    <span class="sr-only">{stars} {stars === 1 ? 'star' : 'stars'}</span>
+    {Array.from({ length: stars }, () => <Icon name="star" size={16} />)}
+  </span>
+)}
