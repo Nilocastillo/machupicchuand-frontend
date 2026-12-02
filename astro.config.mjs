@@ -23,7 +23,9 @@ export default defineConfig({
 
   // Cloudflare Workers. Images are optimized at build time (sharp) and served as static assets, so no Images binding
   // is needed; on-demand pages (the form endpoints) run in the Worker.
-  adapter: cloudflare({ imageService: 'compile' }),
+  // Static pages prerender in Node: in Workers Builds the workerd prerenderer lost the connection to Strapi
+  // ("Network connection lost"), and Node reports the real network error if the CMS is unreachable.
+  adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
   vite: { plugins: [tailwindcss()] },
   integrations: [
     {

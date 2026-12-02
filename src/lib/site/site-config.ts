@@ -55,5 +55,7 @@ export const links = {
 
 /** Footer columns; the header nests Hotels under Destinations. */
 export const exploreLinks: SiteLink[] = [links.tours, links.destinations, links.hotels];
-export const companyLinks: SiteLink[] = [links.about, links.testimonials, links.blog, links.contact];
+// Testimonials and blog are hidden until their content is ready to publish.
+// export const companyLinks: SiteLink[] = [links.about, links.testimonials, links.blog, links.contact];
+export const companyLinks: SiteLink[] = [links.about, links.contact];
 export const legalLinks: SiteLink[] = [links.terms, links.privacy, links.cookies, links.esnna];

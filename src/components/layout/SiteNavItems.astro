@@ -15,8 +15,9 @@ const links: (NavItem & { children?: NavItem[]; browse?: string })[] = [
   { ...site.destinations, children: destinations, browse: 'All destinations' },
   site.hotels,
   site.about,
-  site.testimonials,
-  site.blog,
+  // Hidden until the content is ready to publish.
+  // site.testimonials,
+  // site.blog,
   site.contact,
 ];
 const currentPath = Astro.url.pathname.replace(/\/$/, '');
