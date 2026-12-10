@@ -22,7 +22,7 @@ const imageAttributes = {
 
 {phone ? (
   <picture class="contents">
-    <source media="(max-width: 639px)" srcset={phone} sizes={sizes} />
+    <source class="hidden" media="(max-width: 639px)" srcset={phone} sizes={sizes} />
     <img {...imageAttributes} />
   </picture>
 ) : (
