@@ -1,9 +1,9 @@
 ---
+import CmsImage from '@/components/ui/CmsImage.astro';
 import HotelCarousel from '@/components/hotel/HotelCarousel.astro';
 import HotelDialog from '@/components/hotel/HotelDialog.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { firstParagraph, type Hotel } from '@/lib/hotels/hotels';
-import { mediaSrcset } from '@/lib/cms/media';
 
 interface Props { hotel: Hotel; destinationName: string; }
 const { hotel, destinationName } = Astro.props;
@@ -20,8 +20,7 @@ const summary = firstParagraph(hotel.description);
   ]}>
   {cover && (
     <div class="relative min-h-64 md:min-h-112">
-      <img src={cover.url} srcset={mediaSrcset(cover)} sizes="(max-width: 767px) 90vw, min(31vw, 465px)"
-        width={cover.width} height={cover.height} alt={cover.alternativeText?.trim() || hotel.name}
+      <CmsImage image={cover} sizes="(max-width: 767px) 90vw, min(31vw, 465px)" alt={cover.alternativeText?.trim() || hotel.name}
         loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />
     </div>
   )}
@@ -41,8 +40,7 @@ const summary = firstParagraph(hotel.description);
           {hotel.gallery.map(({ image, alt, caption }) => (
             <li class="min-w-0 snap-start">
               <figure class="relative isolate grid aspect-square items-end overflow-clip bg-ink-deep text-paper">
-                <img src={image.url} srcset={mediaSrcset(image)} sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, min(15vw, 200px)"
-                  width={image.width} height={image.height} alt={alt?.trim() || image.alternativeText?.trim() || hotel.name}
+                <CmsImage image={image} sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, min(15vw, 200px)" alt={alt?.trim() || image.alternativeText?.trim() || hotel.name}
                   loading="lazy" decoding="async" class="absolute inset-0 -z-1 size-full object-cover" />
                 {caption?.trim() && <figcaption class="bg-linear-to-t from-ink-deep/90 to-transparent px-2 pt-5 pb-2 text-center text-caption wrap-anywhere">{caption}</figcaption>}
               </figure>

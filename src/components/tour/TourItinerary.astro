@@ -12,7 +12,7 @@ interface Props {
 const { days, class: className } = Astro.props;
 const dayCopy = [
   'text-muted [--rich-text-leading:1.75] has-[>figure]:flow-root',
-  '[&>figure:first-of-type]:mt-0 [&>figure:first-of-type>img]:aspect-square [&>figure:first-of-type>img]:w-full [&>figure:first-of-type>img]:rounded-none [&>figure:first-of-type>img]:object-cover',
+  '[&>figure:first-of-type]:mt-0 [&>figure:first-of-type_img]:aspect-square [&>figure:first-of-type_img]:w-full [&>figure:first-of-type_img]:rounded-none [&>figure:first-of-type_img]:object-cover',
   '@min-[35rem]:[&>figure:first-of-type]:float-end @min-[35rem]:[&>figure:first-of-type]:ms-6 @min-[35rem]:[&>figure:first-of-type]:mb-4 @min-[35rem]:[&>figure:first-of-type]:w-[42%]',
 ].join(' ');
 

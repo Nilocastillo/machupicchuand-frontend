@@ -1,10 +1,10 @@
 ---
+import CmsImage from '@/components/ui/CmsImage.astro';
 import ContentFrame from '@/components/layout/ContentFrame.astro';
 import Icon from '@/components/ui/Icon.astro';
 import Layout from '@/layouts/Layout.astro';
 import { getHotelDestinations } from '@/lib/hotels/hotels';
 import { getStaticPageSeo } from '@/lib/site/static-page-seo';
-import { mediaSrcset } from '@/lib/cms/media';
 import { hotelDestinationPath } from '@/lib/site/routes';
 
 const [{ heading, ...seo }, destinations] = await Promise.all([
@@ -22,8 +22,7 @@ const [{ heading, ...seo }, destinations] = await Promise.all([
             class="group relative isolate flex h-full min-h-[min(104vw,30rem)] flex-col justify-end overflow-clip bg-ink-deep p-[clamp(1.25rem,3vw,2rem)] text-paper focus-visible:-outline-offset-5 lg:min-h-146.25">
             {coverImage && (
               <>
-                <img src={coverImage.url} srcset={mediaSrcset(coverImage)} sizes="(max-width: 639px) 90vw, (max-width: 1023px) 45vw, min(30vw, 459px)"
-                  width={coverImage.width} height={coverImage.height} loading="lazy" decoding="async" alt=""
+                <CmsImage image={coverImage} sizes="(max-width: 639px) 90vw, (max-width: 1023px) 45vw, min(30vw, 459px)" loading="lazy" decoding="async" alt=""
                   class="absolute inset-0 -z-2 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]" />
                 <span class="absolute inset-0 -z-1 bg-linear-to-t from-ink-deep from-4% via-ink-deep/78 via-38% to-transparent" aria-hidden="true"></span>
               </>

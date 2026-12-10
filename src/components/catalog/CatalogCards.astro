@@ -1,4 +1,5 @@
 ---
+import CmsImage from '@/components/ui/CmsImage.astro';
 import Icon from '@/components/ui/Icon.astro';
 import type { EntryCard } from '@/lib/site/site-content';
 
@@ -13,7 +14,7 @@ const { items } = Astro.props;
     <li>
       <a class="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-paper hover:border-primary" href={href}>
         {image && <div class="relative aspect-3/2 overflow-hidden bg-surface-muted">
-          <img class="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" src={image.url} width={image.width} height={image.height} alt="" loading="lazy" decoding="async" />
+          <CmsImage image={image} class="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" alt="" loading="lazy" decoding="async" sizes="(max-width: 570px) calc(100vw - 40px), (max-width: 860px) calc((100vw - 62px) / 2), min(31vw, 459px)" />
         </div>}
         <div class="flex flex-1 items-center justify-between gap-3 p-4.5">
           <div><span class="block text-h5 font-[650] leading-[1.35]">{title}</span>{detail && <span class="mt-1.25 block text-small leading-[1.65] text-muted">{detail}</span>}</div>

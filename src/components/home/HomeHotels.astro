@@ -1,6 +1,6 @@
 ---
+import CmsImage from '@/components/ui/CmsImage.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { mediaSrcset } from '@/lib/cms/media';
 import { getHotelDestinations } from '@/lib/hotels/hotels';
 import { links, siteName } from '@/lib/site/site-config';
 
@@ -19,8 +19,7 @@ const cover = photo?.coverImage;
     <div class:list={['grid bg-surface-muted', cover && 'md:grid-cols-2']}>
       {cover && (
         <div class="relative aspect-[4/3] md:aspect-auto md:min-h-[clamp(26rem,42vw,38rem)]">
-          <img src={cover.url} srcset={mediaSrcset(cover)} sizes="(max-width: 767px) 100vw, 50vw"
-            width={cover.width} height={cover.height} alt={cover.alternativeText?.trim() || photo.name}
+          <CmsImage image={cover} sizes="(max-width: 767px) 100vw, 50vw" alt={cover.alternativeText?.trim() || photo.name}
             loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />
         </div>
       )}

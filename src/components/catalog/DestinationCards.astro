@@ -1,7 +1,7 @@
 ---
+import CmsImage from '@/components/ui/CmsImage.astro';
 import Icon from '@/components/ui/Icon.astro';
 import type { EntryCard } from '@/lib/site/site-content';
-import { mediaSrcset } from '@/lib/cms/media';
 
 interface Props {
   items: EntryCard[];
@@ -20,7 +20,6 @@ const sizes = [
 
 <ul class="grid gap-5 md:gap-6 [@media(width>620px)]:grid-cols-2 [@media(width>900px)]:grid-cols-3 [@media(width>1000px)]:gap-8" role="list">
   {items.map(({ title, href, image, detail }, index) => {
-    const srcset = image ? mediaSrcset(image) : undefined;
     return (
       <li>
         <a
@@ -30,13 +29,9 @@ const sizes = [
           ]}
           href={href}
         >
-          {image && <img
+          {image && <CmsImage image={image}
             class="absolute inset-0 -z-2 size-full object-cover transition-transform duration-700 ease-out group-hover/place:scale-[1.05] group-focus-visible/place:scale-[1.05] motion-reduce:transition-none"
-            src={image.url}
-            width={image.width}
-            height={image.height}
-            srcset={srcset}
-            sizes={srcset ? sizes : undefined}
+            sizes={sizes}
             alt=""
             loading={index === 0 ? 'eager' : 'lazy'}
             fetchpriority={index === 0 ? 'high' : undefined}

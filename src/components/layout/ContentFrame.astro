@@ -1,4 +1,5 @@
 ---
+import CmsImage from '@/components/ui/CmsImage.astro';
 import type { Media } from '@/lib/cms/media';
 import { breadcrumbList, jsonLd } from '@/lib/site/seo';
 
@@ -23,7 +24,7 @@ const breadcrumbs = parent && breadcrumbList([
   {parent && <nav class="mb-4.5 flex flex-wrap gap-2 text-small leading-[1.65] text-muted" aria-label="Breadcrumb"><a class="underline-offset-3" href={parent.href}>{parent.label}</a><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav>}
   {eyebrow && <p class="mb-2 text-caption font-semibold tracking-[.15em] text-muted uppercase">{eyebrow}</p>}
   <h1 class:list={['text-balance', headingClass]}>{title}</h1>
-  {cover && <img class="mb-6.5 max-h-[515px] w-full object-cover" src={cover.url} width={cover.width} height={cover.height} alt={cover.alternativeText ?? ''} fetchpriority="high" />}
+  {cover && <CmsImage image={cover} class="mb-6.5 max-h-[515px] w-full object-cover" alt={cover.alternativeText ?? ''} fetchpriority="high" sizes="(max-width: 1520px) calc(100vw - 40px), 1440px" />}
   <slot />
   {breadcrumbs && <script type="application/ld+json" set:html={jsonLd(breadcrumbs)} />}
 </main>

@@ -1,10 +1,10 @@
 ---
+import CmsImage from '@/components/ui/CmsImage.astro';
 import HotelFeature from '@/components/hotel/HotelFeature.astro';
 import RichText from '@/components/ui/RichText.astro';
 import Layout from '@/layouts/Layout.astro';
 import { getHotelDestinations, type HotelDestination } from '@/lib/hotels/hotels';
 import { hasBlockContent } from '@/lib/cms/blocks';
-import { mediaSrcset } from '@/lib/cms/media';
 import { breadcrumbList, metaDescription, withBrand } from '@/lib/site/seo';
 import { hotelDestinationPath } from '@/lib/site/routes';
 import { links } from '@/lib/site/site-config';
@@ -51,7 +51,7 @@ const breadcrumbs = breadcrumbList([
       ]}>
         {hero && (
           <>
-            <img src={hero.url} srcset={mediaSrcset(hero)} sizes="100vw" width={hero.width} height={hero.height}
+            <CmsImage image={hero} sizes="100vw"
               alt="" loading="eager" fetchpriority="high" class="absolute inset-0 -z-2 size-full object-cover" />
             <span class="absolute inset-0 -z-1 bg-ink-deep/50" aria-hidden="true"></span>
           </>

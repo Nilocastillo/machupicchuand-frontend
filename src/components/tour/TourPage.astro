@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import CmsImage from '@/components/ui/CmsImage.astro';
 import Layout from '@/layouts/Layout.astro';
 import RichText from '@/components/ui/RichText.astro';
 import HotelRates from '@/components/tour/HotelRates.astro';
@@ -14,32 +14,15 @@ import { getTourHotelDestinations } from '@/lib/hotels/hotels';
 import { blocksToText, hasBlockContent } from '@/lib/cms/blocks';
 import { formatTourDestinations, tourIncludesHotels, type Tour } from '@/lib/tours/tours';
 import { isNoHotel } from '@/lib/hotels/hotel-categories';
-import { mediaSrcset } from '@/lib/cms/media';
 import { metaDescription, withBrand } from '@/lib/site/seo';
 import { tourStructuredData } from '@/lib/tours/tour-structured-data';
 interface Props { tour: Tour; }
 const { tour } = Astro.props;
 const cover = tour.coverImage;
-const coverSrcset = cover ? mediaSrcset(cover) : undefined;
-const coverSizes = coverSrcset ? '(max-width: 639px) 800px, 100vw' : undefined;
 const coverClass = 'absolute inset-0 -z-2 size-full object-cover object-[center_45%]';
 const destinations = formatTourDestinations(tour.destinations);
 const includesHotels = tourIncludesHotels(tour);
 const accommodations = includesHotels ? await getTourHotelDestinations(tour.destinations) : [];
-const planningSteps = [
-  {
-    title: 'We tailor your trip',
-    description: 'We listen to what you want and shape the itinerary around your interests and pace.',
-  },
-  {
-    title: 'We handle the details',
-    description: 'From guides to transfers, our team coordinates the details of your trip.',
-  },
-  {
-    title: 'We fine-tune your plans',
-    description: 'We refine the itinerary with you and stay in touch while you travel.',
-  },
-];
 const description = metaDescription(tour.seo?.metaDescription) ?? metaDescription(blocksToText(tour.about));
 const title = withBrand(tour.seo?.metaTitle?.trim() || tour.title);
 const hasAbout = hasBlockContent(tour.about);
@@ -85,37 +68,20 @@ const disclosureCopy = 'pe-6.25 pb-5.5';
   imageWidth={socialImage?.width} imageHeight={socialImage?.height} {structuredData} canPlanTrip overlayHeader>
   <main id="main" class="header-compact:pb-5">
     <section class:list={[
-      'relative isolate grid min-h-[clamp(34rem,83svh,43rem)] grid-rows-[1fr_auto] bg-ink-deep pt-(--site-header-height) text-paper md:min-h-[clamp(34rem,92svh,52rem)]',
+      'relative isolate grid min-h-[clamp(34rem,83svh,43rem)] bg-ink-deep pt-(--site-header-height) text-paper md:min-h-[clamp(34rem,92svh,52rem)]',
       cover && 'tour-cover after:pointer-events-none after:absolute after:inset-0 after:-z-1',
     ]} aria-labelledby="tour-title">
-      {cover && (cover.width && cover.height ? (
-        <Image class={coverClass} src={cover.url} width={cover.width} height={cover.height}
-          srcset={coverSrcset} sizes={coverSizes} alt={cover.alternativeText ?? ''} priority />
-      ) : (
-        <img class={coverClass} src={cover.url} width={cover.width} height={cover.height}
-          srcset={coverSrcset} sizes={coverSizes} alt={cover.alternativeText ?? ''} fetchpriority="high" />
-      ))}
-      <div class="page-width grid place-items-center py-[clamp(2rem,6svh,5rem)] text-center">
+      {cover && (
+        <CmsImage image={cover} sizes="(max-width: 639px) 800px, 100vw" class={coverClass}
+          alt={cover.alternativeText ?? ''} loading="eager" fetchpriority="high" />
+      )}
+      <div class="page-width grid items-end justify-items-center pt-[clamp(2rem,6svh,5rem)] pb-[clamp(2.5rem,8svh,5rem)] text-center">
         <div class="min-w-0">
           <h1 id="tour-title" class="mx-auto max-w-4xl leading-[1.12] font-light text-balance">{tour.title}</h1>
           {destinations && <p class="mx-auto mt-4 max-w-2xl text-control font-light text-pretty">{destinations}</p>}
           <p class="mt-3 font-display text-h3 leading-snug font-light">{tour.duration}</p>
         </div>
       </div>
-      <ol class="page-width grid grid-cols-3 gap-[clamp(1.25rem,4vw,4rem)] pb-[clamp(2rem,6svh,4rem)] header-compact:hidden"
-        role="list" aria-label="How we plan your trip">
-        {planningSteps.map(({ title, description }, index) => (
-          <li class="flex items-center gap-4 lg:gap-5">
-            <span class="grid size-11 shrink-0 place-items-center rounded-full border border-gold/50 bg-gold/8 font-display text-control font-light text-gold lg:size-16" aria-hidden="true">
-              {index + 1}
-            </span>
-            <div class="min-w-0">
-              <p class="font-display text-h3 leading-snug font-light tracking-[-.02em]">{title}</p>
-              <p class="mt-2 max-w-[38ch] text-small leading-normal font-light text-paper/90">{description}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
     </section>
 
     {sections.length > 0 && (

@@ -1,10 +1,10 @@
 ---
+import CmsImage from '@/components/ui/CmsImage.astro';
 import HotelCarousel from '@/components/hotel/HotelCarousel.astro';
 import HotelStars from '@/components/hotel/HotelStars.astro';
 import Icon from '@/components/ui/Icon.astro';
 import RichText from '@/components/ui/RichText.astro';
 import { hasBlockContent } from '@/lib/cms/blocks';
-import { mediaSrcset } from '@/lib/cms/media';
 import type { Hotel } from '@/lib/hotels/hotels';
 
 interface Props { hotel: Hotel; id: string; location: string; }
@@ -41,9 +41,8 @@ const splitLayout = photos.length > 0 && hasDescription;
                 'relative isolate grid aspect-8/5 max-h-[min(44dvh,30rem)] items-end overflow-hidden text-paper',
                 splitLayout && 'lg:aspect-auto lg:h-full lg:max-h-none',
               ]}>
-                <img src={image.url} srcset={mediaSrcset(image)}
-                  sizes={splitLayout ? '(min-width: 1280px) min(44vw, 680px), (min-width: 1024px) 44vw, (min-width: 768px) 84vw, (min-width: 640px) calc(100vw - 64px), calc(100vw - 32px)' : 'min(92vw, 864px)'}
-                  width={image.width} height={image.height} alt={alt?.trim() || image.alternativeText?.trim() || caption?.trim() || hotel.name}
+                <CmsImage image={image}
+                  sizes={splitLayout ? '(min-width: 1280px) min(44vw, 680px), (min-width: 1024px) 44vw, (min-width: 768px) 84vw, (min-width: 640px) calc(100vw - 64px), calc(100vw - 32px)' : 'min(92vw, 864px)'} alt={alt?.trim() || image.alternativeText?.trim() || caption?.trim() || hotel.name}
                   decoding="async" loading="lazy" class="absolute inset-0 -z-1 size-full object-cover" />
                 {caption?.trim() && (
                   <figcaption class:list={[

@@ -1,4 +1,5 @@
 ---
+import CmsImage from '@/components/ui/CmsImage.astro';
 import type { Block } from '@/lib/cms/blocks';
 
 interface Props {
@@ -62,10 +63,11 @@ const imageSrc = imageUrl && (/^https?:\/\//i.test(imageUrl) || imageUrl.startsW
     {node.type === 'list-item' && <li class="my-[.4em] marker:text-[color:var(--rich-text-accent,var(--color-primary))]">{children.map((child) => <Astro.self node={child} depth={depth + 1} />)}</li>}
     {node.type === 'quote' && <blockquote class="my-[1.3em] border-s-3 border-[color:var(--rich-text-accent,var(--color-primary))] py-[.25em] ps-[1.2em] italic">{children.map((child) => <Astro.self node={child} depth={depth + 1} />)}</blockquote>}
     {node.type === 'code' && <pre class="my-[1em] overflow-x-auto rounded-sm bg-surface-muted p-[1em] text-ink"><code>{children.map((child) => <Astro.self node={child} depth={depth + 1} />)}</code></pre>}
-    {node.type === 'image' && imageSrc && (
+    {node.type === 'image' && image && imageSrc && (
       <figure class="my-[1.5em]">
-        <img class="rounded-[3px]" src={imageSrc} alt={image?.alternativeText ?? ''} width={image?.width ?? undefined} height={image?.height ?? undefined} loading="lazy" decoding="async" />
-        {image?.caption && <figcaption class="mt-[.5em] text-small leading-[inherit]">{image.caption}</figcaption>}
+        <CmsImage image={{ ...image, url: imageSrc }} sizes="(max-width: 900px) calc(100vw - 40px), 900px"
+          class="rounded-[3px]" alt={image.alternativeText ?? ''} loading="lazy" decoding="async" />
+        {image.caption && <figcaption class="mt-[.5em] text-small leading-[inherit]">{image.caption}</figcaption>}
       </figure>
     )}
     {node.type === 'table' && (

@@ -1,0 +1,30 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { mediaSrcset, phoneSrcset, type Media } from '@/lib/cms/media';
+
+/** A CMS image with its Strapi variants. Phones never download the original when a large variant exists. */
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'sizes' | 'width' | 'height'> {
+  image: Media;
+  sizes: string;
+}
+const { image, sizes, ...attributes } = Astro.props;
+const srcset = mediaSrcset(image);
+const phone = phoneSrcset(image);
+const imageAttributes = {
+  ...attributes,
+  src: image.url,
+  srcset,
+  sizes: srcset ? sizes : undefined,
+  width: image.width,
+  height: image.height,
+};
+---
+
+{phone ? (
+  <picture class="contents">
+    <source media="(max-width: 639px)" srcset={phone} sizes={sizes} />
+    <img {...imageAttributes} />
+  </picture>
+) : (
+  <img {...imageAttributes} />
+)}

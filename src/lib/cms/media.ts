@@ -46,13 +46,21 @@ export function media(image: Media | null | undefined, origin?: string): Media |
   };
 }
 
-export function mediaSrcset(image: Media): string | undefined {
+function srcsetOf(images: { url: string; width?: number }[]): string | undefined {
   const sources = new Map<number, string>();
-  for (const format of Object.values(image.formats ?? {})) {
-    if (format.width) sources.set(format.width, format.url);
+  for (const { url, width } of images) {
+    if (width) sources.set(width, url);
   }
-  if (image.width) sources.set(image.width, image.url);
   if (sources.size === 0) return undefined;
   return [...sources].sort(([a], [b]) => a - b)
     .map(([width, url]) => `${url} ${width}w`).join(', ');
+}
+
+export function mediaSrcset(image: Media): string | undefined {
+  return srcsetOf([...Object.values(image.formats ?? {}), image]);
+}
+
+/** Variants only, without the original. Undefined when there is no large variant to stop at. */
+export function phoneSrcset(image: Media): string | undefined {
+  return image.formats?.large?.width ? srcsetOf(Object.values(image.formats)) : undefined;
 }

@@ -1,7 +1,7 @@
 ---
+import CmsImage from '@/components/ui/CmsImage.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { formatTourDestinations, type TourCardData } from '@/lib/tours/tours';
-import { mediaSrcset } from '@/lib/cms/media';
 import { tourPath } from '@/lib/site/routes';
 
 interface Props { tours: TourCardData[]; featured?: boolean; columns?: 2 | 3; matchFeaturedHeight?: boolean; }
@@ -37,7 +37,6 @@ const threeColumnCoverSizes = [
   {tours.map((tour, index) => {
     const portrait = featuredLayout && index >= 2 && index < 5;
     const cover = tour.coverImage;
-    const srcset = cover ? mediaSrcset(cover) : undefined;
     const destinations = formatTourDestinations(tour.destinations);
 
     return (
@@ -53,13 +52,9 @@ const threeColumnCoverSizes = [
           useFeaturedHeight && '[@media(width>900px)]:min-h-[585px]',
           cover && 'has-cover before:absolute before:inset-0 before:-z-1',
         ]} href={tourPath(tour.slug)}>
-          {cover && <img
+          {cover && <CmsImage image={cover}
             class="absolute inset-0 -z-2 size-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-[1.05] motion-reduce:transition-none"
-            src={cover.url}
-            width={cover.width}
-            height={cover.height}
-            srcset={srcset}
-            sizes={srcset ? (portrait || threeColumns ? threeColumnCoverSizes : coverSizes) : undefined}
+            sizes={(portrait || threeColumns ? threeColumnCoverSizes : coverSizes)}
             alt=""
             loading="lazy"
             decoding="async"
