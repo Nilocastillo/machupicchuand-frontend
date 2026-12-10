@@ -1,4 +1,5 @@
 ---
+import { socialVariant } from '@/lib/cms/media';
 import CmsImage from '@/components/ui/CmsImage.astro';
 import HotelFeature from '@/components/hotel/HotelFeature.astro';
 import RichText from '@/components/ui/RichText.astro';
@@ -22,6 +23,7 @@ const { destination } = Astro.props;
 const editorial = destination.hotelsPage;
 const title = editorial?.title?.trim() || `Hotels in ${destination.name}`;
 const hero = editorial?.heroImage ?? destination.coverImage;
+const socialImage = socialVariant(hero);
 const heroTitle = editorial?.heroTitle?.trim() || '';
 const introduction = editorial?.introduction ?? [];
 const categories = new Map<number, HotelDestination['hotels']>();
@@ -41,7 +43,7 @@ const breadcrumbs = breadcrumbList([
 
 <Layout title={withBrand(title)}
   description={metaDescription(editorial?.subtitle) ?? `Explore hotels and accommodation in ${destination.name}, Peru.`}
-  image={hero?.url} imageAlt={hero?.alternativeText || title} imageWidth={hero?.width} imageHeight={hero?.height}
+  image={socialImage?.url} imageAlt={hero?.alternativeText || title} imageWidth={socialImage?.width} imageHeight={socialImage?.height}
   structuredData={breadcrumbs ? [breadcrumbs] : []} overlayHeader={Boolean(hero || heroTitle)}>
   <main id="main">
     {(hero || heroTitle) && (

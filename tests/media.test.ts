@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { mediaSrcset, phoneSrcset } from '../src/lib/cms/media';
+import { mediaSrcset, phoneSrcset, socialVariant } from '../src/lib/cms/media';
 
 const formats = {
   small: { url: '/small.webp', width: 500 },
@@ -17,5 +17,17 @@ describe('phoneSrcset', () => {
   test('is not used when there is no large variant', () => {
     expect(phoneSrcset({ url: '/original.webp', width: 900, formats: { small: formats.small } })).toBeUndefined();
     expect(phoneSrcset({ url: '/original.webp' })).toBeUndefined();
+  });
+});
+
+describe('socialVariant', () => {
+  test('uses the large variant with its own dimensions', () => {
+    const image = { url: '/original.webp', width: 2000, height: 1333, formats: { large: { url: '/large.webp', width: 1000, height: 667 } } };
+    expect(socialVariant(image)).toEqual({ url: '/large.webp', width: 1000, height: 667 });
+  });
+
+  test('falls back to the original and ignores a missing image', () => {
+    expect(socialVariant({ url: '/original.webp', width: 900, height: 600 })).toEqual({ url: '/original.webp', width: 900, height: 600 });
+    expect(socialVariant(null)).toBeUndefined();
   });
 });

@@ -6,6 +6,7 @@ import TourCatalog from '@/components/tour/TourCatalog.astro';
 import { entryHeading, getEditorialEntries, type Collection, type EditorialEntry } from '@/lib/site/site-content';
 import { links } from '@/lib/site/site-config';
 import { blocksToText, hasBlockContent } from '@/lib/cms/blocks';
+import { socialVariant } from '@/lib/cms/media';
 import { getTourCards } from '@/lib/tours/tours';
 import { metaDescription, withBrand } from '@/lib/site/seo';
 
@@ -32,12 +33,13 @@ const content = (lead ? entry.content.slice(1) : entry.content).map((block) => (
 const parents = { categories: links.tours, destinations: links.destinations, blog: links.blog } satisfies Record<Collection, unknown>;
 const parent = parents[collection];
 const tours = collection === 'blog' ? null : await getTourCards({ field: collection, slug: entry.slug });
-const socialImage = entry.seo?.metaImage ?? entry.coverImage;
+const metaImage = entry.seo?.metaImage ?? entry.coverImage;
+const socialImage = socialVariant(metaImage);
 const description = metaDescription(entry.seo?.metaDescription) ?? metaDescription(entry.description) ?? metaDescription(blocksToText(content));
 ---
 
 <Layout title={withBrand(entry.seo?.metaTitle?.trim() || title)} {description}
-  image={socialImage?.url} imageAlt={socialImage?.alternativeText || title} imageWidth={socialImage?.width} imageHeight={socialImage?.height}
+  image={socialImage?.url} imageAlt={metaImage?.alternativeText || title} imageWidth={socialImage?.width} imageHeight={socialImage?.height}
   ogType={collection === 'blog' ? 'article' : 'website'}>
   <ContentFrame {title} {parent} cover={entry.coverImage}>
     {hasBlockContent(content) && <RichText blocks={content} />}

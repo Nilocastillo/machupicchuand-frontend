@@ -1,5 +1,6 @@
 ---
 import CmsImage from '@/components/ui/CmsImage.astro';
+import { socialVariant } from '@/lib/cms/media';
 import Layout from '@/layouts/Layout.astro';
 import RichText from '@/components/ui/RichText.astro';
 import HotelRates from '@/components/tour/HotelRates.astro';
@@ -48,7 +49,8 @@ const travelDisclosures = [
 const hasDetails = tourCoverage.length > 0 || travelDisclosures.length > 0;
 const faqs = tour.faqs.filter((faq) => faq.question.trim() && hasBlockContent(faq.answer));
 
-const socialImage = tour.seo?.metaImage ?? cover;
+const metaImage = tour.seo?.metaImage ?? cover;
+const socialImage = socialVariant(metaImage);
 const structuredData = tourStructuredData(tour, { site: Astro.site, description, faqs });
 const sections = [
   ...(hasOverview ? [{ href: '#overview', label: 'Overview' }] : []),
@@ -64,7 +66,7 @@ const disclosureSummary = 'flex cursor-pointer list-none items-center justify-be
 const disclosureIcon = 'shrink-0 text-primary transition-transform duration-200 motion-reduce:transition-none';
 const disclosureCopy = 'pe-6.25 pb-5.5';
 ---
-<Layout title={title} description={description} image={socialImage?.url} imageAlt={socialImage?.alternativeText || tour.title}
+<Layout title={title} description={description} image={socialImage?.url} imageAlt={metaImage?.alternativeText || tour.title}
   imageWidth={socialImage?.width} imageHeight={socialImage?.height} {structuredData} canPlanTrip overlayHeader>
   <main id="main" class="header-compact:pb-5">
     <section class:list={[

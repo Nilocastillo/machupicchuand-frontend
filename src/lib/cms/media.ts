@@ -64,3 +64,10 @@ export function mediaSrcset(image: Media): string | undefined {
 export function phoneSrcset(image: Media): string | undefined {
   return image.formats?.large?.width ? srcsetOf(Object.values(image.formats)) : undefined;
 }
+
+/** Social previews need about 1000px: the large variant, or the original when there is none. */
+export function socialVariant(image: Media | null | undefined) {
+  if (!image) return undefined;
+  const { url, width, height } = image.formats?.large ?? image;
+  return { url, width, height };
+}
